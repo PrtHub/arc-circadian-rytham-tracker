@@ -162,18 +162,42 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@graph": [
                 {
+                  "@type": "Person",
+                  "@id": `${SITE_URL}/#founder`,
+                  name: "Pritam",
+                  url: "https://medium.com/@pritamfinds",
+                  sameAs: [
+                    "https://x.com/iPritamX",
+                    "https://medium.com/@pritamfinds",
+                  ],
+                },
+                {
+                  "@type": "Organization",
+                  "@id": `${SITE_URL}/#organization`,
+                  name: "ARC",
+                  url: SITE_URL,
+                  logo: `${SITE_URL}/icon-512.png`,
+                  founder: { "@id": `${SITE_URL}/#founder` },
+                  contactPoint: {
+                    "@type": "ContactPoint",
+                    email: "pritamfinds@gmail.com",
+                    contactType: "customer support",
+                  },
+                  sameAs: [
+                    "https://apps.apple.com/us/app/arc-circadian-rhythm-tracker/id6758214892",
+                    "https://x.com/iPritamX",
+                    "https://www.instagram.com/arc.sync/",
+                    "https://medium.com/@pritamfinds",
+                  ],
+                },
+                {
                   "@type": "WebSite",
                   "@id": `${SITE_URL}/#website`,
                   url: SITE_URL,
                   name: "ARC: Circadian Rhythm Tracker",
                   description:
                     "Circadian rhythm tracking, caffeine cutoff calculations, and chronotype schedules.",
-                  publisher: {
-                    "@type": "Organization",
-                    name: "ARC",
-                    url: SITE_URL,
-                    logo: `${SITE_URL}/icon-512.png`,
-                  },
+                  publisher: { "@id": `${SITE_URL}/#organization` },
                   potentialAction: {
                     "@type": "SearchAction",
                     target: `${SITE_URL}/tools/caffeine-calculator?q={search_term_string}`,
@@ -184,8 +208,16 @@ export default function RootLayout({
                   "@type": "SoftwareApplication",
                   "@id": `${SITE_URL}/#app`,
                   name: "ARC: Circadian Rhythm Tracker",
+                  alternateName: [
+                    "ARC: Sleep & Energy Tracker",
+                    "ARC Circadian Rhythm Tracker",
+                    "ARC 2.0 Living Light",
+                  ],
                   operatingSystem: "iOS 16.4+",
                   applicationCategory: "HealthApplication",
+                  inLanguage: ["en-US", "de"],
+                  publisher: { "@id": `${SITE_URL}/#organization` },
+                  author: { "@id": `${SITE_URL}/#founder` },
                   offers: {
                     "@type": "Offer",
                     price: "0",

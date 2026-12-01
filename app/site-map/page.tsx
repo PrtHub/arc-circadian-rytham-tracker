@@ -51,9 +51,20 @@ export default function SiteMapPage() {
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-display font-normal text-[#FDF6EC] mb-6 leading-tight">
             Complete Index of <em>All Pages</em>
           </h1>
-          <p className="text-[#C3BACB] text-base sm:text-lg leading-relaxed">
+          <p className="text-[#C3BACB] text-base sm:text-lg leading-relaxed mb-4">
             Every interactive calculator, chronotype schedule, caffeine half-life lookup, sleep time table, and chronobiology guide across ARC.
           </p>
+          <div className="flex flex-wrap gap-2 text-xs font-mono">
+            <Link href="/about" className="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 hover:text-[#FFD9A0] hover:border-[#FFD9A0]/40 transition-colors">
+              About, Methodology &amp; Privacy
+            </Link>
+            <Link href="/tools" className="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 hover:text-[#FFD9A0] hover:border-[#FFD9A0]/40 transition-colors">
+              All 16 Tools
+            </Link>
+            <Link href="/schedules" className="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 hover:text-[#FFD9A0] hover:border-[#FFD9A0]/40 transition-colors">
+              Daily Schedules
+            </Link>
+          </div>
         </header>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">

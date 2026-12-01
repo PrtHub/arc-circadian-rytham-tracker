@@ -173,13 +173,18 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://arccircadian.com";
 export const jsonLdApp = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
+  "@id": `${SITE_URL}/#app`,
   name: "ARC: Circadian Rhythm Tracker",
-  alternateName: ["ARC Circadian Rhythm Tracker", "ARC 2.0 Living Light"],
+  alternateName: [
+    "ARC: Sleep & Energy Tracker",
+    "ARC Circadian Rhythm Tracker",
+    "ARC 2.0 Living Light",
+  ],
   operatingSystem: "iOS 16.4 or later",
   applicationCategory: "HealthApplication",
   applicationSubCategory: "Lifestyle",
   softwareVersion: "2.0.0",
-  inLanguage: "en-US",
+  inLanguage: ["en-US", "de"],
   countriesSupported: "US, CA, GB, AU, IN, DE",
   description:
     "ARC 2.0 Living Light. Stop fighting your body. Discover your chronotype and follow your personalized day plan with dynamic caffeine cutoff, solar morning light Live Activities, and 5-day habit experiment loops.",
@@ -232,23 +237,23 @@ export const jsonLdApp = {
     },
   ],
   author: {
-    "@type": "Person",
-    name: "Pritam",
-    email: "pritamfinds@gmail.com",
+    "@id": `${SITE_URL}/#founder`,
   },
   publisher: {
-    "@type": "Organization",
-    name: "ARC",
-    url: SITE_URL,
+    "@id": `${SITE_URL}/#organization`,
   },
 };
 
 export const jsonLdOrganization = {
   "@context": "https://schema.org",
   "@type": "Organization",
+  "@id": `${SITE_URL}/#organization`,
   name: "ARC",
   url: SITE_URL,
-  logo: `${SITE_URL}/icon.png`,
+  logo: `${SITE_URL}/icon-512.png`,
+  founder: {
+    "@id": `${SITE_URL}/#founder`,
+  },
   contactPoint: {
     "@type": "ContactPoint",
     email: "pritamfinds@gmail.com",
@@ -258,30 +263,27 @@ export const jsonLdOrganization = {
     APP_STORE_URL,
     "https://x.com/iPritamX",
     "https://www.instagram.com/arc.sync/",
+    "https://medium.com/@pritamfinds",
   ],
 };
 
 export const jsonLdWebPage = {
   "@context": "https://schema.org",
   "@type": "WebPage",
+  "@id": `${SITE_URL}/#webpage`,
   name: "ARC 2.0 Living Light — Circadian Rhythm Tracker & Chronotype App",
   description:
     "Stop fighting your biology. ARC 2.0 Living Light maps your day around your chronotype. A caffeine cutoff from every drink you log, a morning light timer, and Trends that measure your afternoon crashes.",
   url: SITE_URL,
   inLanguage: "en-US",
   isPartOf: {
-    "@type": "WebSite",
-    name: "ARC Circadian Rhythm Tracker",
-    url: SITE_URL,
+    "@id": `${SITE_URL}/#website`,
   },
   about: {
-    "@type": "SoftwareApplication",
-    name: "ARC: Circadian Rhythm Tracker",
-    url: APP_STORE_URL,
+    "@id": `${SITE_URL}/#app`,
   },
   mainEntity: {
-    "@type": "SoftwareApplication",
-    name: "ARC: Circadian Rhythm Tracker",
+    "@id": `${SITE_URL}/#app`,
   },
   breadcrumb: {
     "@type": "BreadcrumbList",

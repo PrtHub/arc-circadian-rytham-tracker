@@ -11,7 +11,11 @@ import { COMPATIBILITY_PAIRINGS } from "@/lib/chronotype-compatibility-data";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://arccircadian.com";
 
 // Stable release date so Googlebot doesn't treat every crawl as a full-site rewrite.
-const SITE_UPDATED = new Date("2026-11-27T00:00:00.000Z");
+const SITE_UPDATED = new Date("2026-12-01T00:00:00.000Z");
+
+const REDIRECTED_BLOG_SLUGS = new Set([
+  "oura-ring-vs-arc-circadian-rhythm-tracker",
+]);
 
 const REDIRECTED_GUIDE_SLUGS = new Set([
   "caffeine-half-life-optimization-guide",
@@ -63,6 +67,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${SITE_URL}/books`,
       lastModified: now,
       changeFrequency: "weekly",
+      priority: 0.8,
+    },
+    {
+      url: `${SITE_URL}/about`,
+      lastModified: now,
+      changeFrequency: "monthly",
       priority: 0.8,
     },
     {
@@ -258,12 +268,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }));
 
   // Blog posts & competitor alternatives
-  const blogs: MetadataRoute.Sitemap = blogPosts.map((post) => ({
-    url: `${SITE_URL}/blog/${post.slug}`,
-    lastModified: new Date(post.date || now),
-    changeFrequency: "monthly" as const,
-    priority: post.slug === "best-circadian-rhythm-apps-2026" ? 0.9 : 0.8,
-  }));
+  const blogs: MetadataRoute.Sitemap = blogPosts
+    .filter((post) => !REDIRECTED_BLOG_SLUGS.has(post.slug))
+    .map((post) => ({
+      url: `${SITE_URL}/blog/${post.slug}`,
+      lastModified: new Date(post.date || now),
+      changeFrequency: "monthly" as const,
+      priority: post.slug === "best-circadian-rhythm-apps-2026" ? 0.9 : 0.8,
+    }));
 
   // Chronobiology science articles
   const sciences: MetadataRoute.Sitemap = scienceArticles.map((article) => ({

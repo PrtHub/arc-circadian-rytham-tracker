@@ -1,6 +1,6 @@
 /**
- * Submit all URLs from the live sitemap.xml to IndexNow
- * (notifies Bing, ChatGPT Search, DuckDuckGo, Yandex, Seznam, and Naver in one call).
+ * Submit all URLs from the live sitemap.xml (or its child sitemaps if sitemapindex)
+ * to IndexNow (notifies Bing, ChatGPT Search, DuckDuckGo, Yandex, Seznam, and Naver).
  *
  * Run AFTER deploying to production:
  *   npm run indexnow
@@ -12,20 +12,34 @@ const KEY_LOCATION = `https://${HOST}/${KEY}.txt`;
 const SITEMAP_URL = `https://${HOST}/sitemap.xml`;
 const INDEXNOW_ENDPOINT = "https://api.indexnow.org/indexnow";
 
+function extractLocs(xml) {
+  return Array.from(xml.matchAll(/<loc>(.*?)<\/loc>/g), (m) => m[1].trim()).filter(Boolean);
+}
+
+async function fetchXml(url) {
+  const res = await fetch(url);
+  if (!res.ok) {
+    throw new Error(`Failed to fetch ${url}: HTTP ${res.status}`);
+  }
+  return res.text();
+}
+
 async function main() {
   console.log(`Fetching sitemap from ${SITEMAP_URL}...`);
-  const sitemapRes = await fetch(SITEMAP_URL);
-  if (!sitemapRes.ok) {
-    throw new Error(`Failed to fetch sitemap: HTTP ${sitemapRes.status}`);
+  const rootXml = await fetchXml(SITEMAP_URL);
+
+  let urlList;
+  if (rootXml.includes("<sitemapindex")) {
+    const childUrls = extractLocs(rootXml);
+    console.log(`Found sitemap index with ${childUrls.length} child sitemaps.`);
+    const childXmls = await Promise.all(childUrls.map(fetchXml));
+    urlList = Array.from(new Set(childXmls.flatMap(extractLocs)));
+  } else {
+    urlList = Array.from(new Set(extractLocs(rootXml)));
   }
 
-  const xml = await sitemapRes.text();
-  const urlList = Array.from(xml.matchAll(/<loc>(.*?)<\/loc>/g), (m) => m[1].trim()).filter(
-    Boolean
-  );
-
   if (urlList.length === 0) {
-    throw new Error("No <loc> entries found in sitemap.xml");
+    throw new Error("No <loc> entries found in sitemap");
   }
 
   console.log(`Submitting ${urlList.length} URLs to IndexNow (${INDEXNOW_ENDPOINT})...`);

@@ -1,7 +1,7 @@
-import { renderSitemapIndexXml, xmlResponse } from "@/lib/sitemap-data";
+import { sitemapIndexResponse } from "@/lib/sitemap-data";
 
-export const dynamic = "force-static";
+export const revalidate = 3600;
 
 export function GET() {
-  return xmlResponse(renderSitemapIndexXml());
+  return sitemapIndexResponse();
 }

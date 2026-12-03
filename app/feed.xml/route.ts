@@ -1,17 +1,9 @@
 import { blogPosts } from "@/lib/blog-data";
 import { guidesData } from "@/lib/guides-data";
 import { scienceArticles } from "@/lib/science-data";
+import { isBlogPostIndexable, isGuideIndexable } from "@/lib/indexing-gates";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://arccircadian.com";
-
-const REDIRECTED_BLOG_SLUGS = new Set([
-  "oura-ring-vs-arc-circadian-rhythm-tracker",
-]);
-
-const REDIRECTED_GUIDE_SLUGS = new Set([
-  "caffeine-half-life-optimization-guide",
-  "morning-sunlight-lux-protocol-guide",
-]);
 
 function escapeXml(unsafe: string): string {
   return unsafe
@@ -33,7 +25,7 @@ export async function GET() {
 
   // 1. Blog posts
   for (const post of blogPosts) {
-    if (REDIRECTED_BLOG_SLUGS.has(post.slug)) continue;
+    if (!isBlogPostIndexable(post.slug)) continue;
     allItems.push({
       title: post.title,
       link: `${SITE_URL}/blog/${post.slug}`,
@@ -45,7 +37,7 @@ export async function GET() {
 
   // 2. Guides
   for (const guide of guidesData) {
-    if (REDIRECTED_GUIDE_SLUGS.has(guide.slug)) continue;
+    if (!isGuideIndexable(guide.slug)) continue;
     allItems.push({
       title: guide.title,
       link: `${SITE_URL}/guides/${guide.slug}`,

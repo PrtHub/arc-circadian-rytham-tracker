@@ -1,7 +1,7 @@
-import { getCoreSitemapEntries, renderUrlSetXml, xmlResponse } from "@/lib/sitemap-data";
+import { familySitemapResponse } from "@/lib/sitemap-data";
 
-export const dynamic = "force-static";
+export const revalidate = 3600;
 
 export function GET() {
-  return xmlResponse(renderUrlSetXml(getCoreSitemapEntries()));
+  return familySitemapResponse("core");
 }

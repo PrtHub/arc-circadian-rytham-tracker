@@ -17,6 +17,32 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+## The home page is generated from the app
+
+The home page's markup, stylesheet, script and clips are built in the app repo by
+`web/build.js`, from the App Store screenshot generator's own screen functions, the
+app's locale files and its cutoff engine. Do not edit these by hand; rebuild instead:
+
+| File | What it is |
+| --- | --- |
+| `components/landing/landing-html.ts` | the page's markup |
+| `app/landing.css` | its styles, including the app screens' |
+| `components/landing/landing-engine.ts` | its script (hero hour, calculator, clips, winter season) |
+| `public/media/*.mp4`, `*.webp` | the "In motion" and winter clips, cut from the app's reels, with posters |
+| `public/og.png` | the social card, a shot of the page at 10:20 AM |
+
+To rebuild, run these in the app repo:
+
+```bash
+node web/clips.js                                             # only when a reel changes
+node web/build.js --site="D:/products/arc-circadian-rytham-tracker"
+```
+
+What stays here: metadata and JSON-LD in `app/page.tsx`; the App Store links and QR
+modal in `components/landing/LandingInteractive.tsx`; and the pre-paint script in
+`app/layout.tsx` that sets the sky and `data-phase` before the first frame, which the
+hero's phone depends on.
+
 ## Project Structure
 
 ```

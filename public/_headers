@@ -11,3 +11,8 @@
 
 /arc2026indexnow8f4b9c3e7a1d5f02.txt
   Content-Type: text/plain; charset=utf-8
+
+# The home page clips and their posters (written by web/build.js in the app repo).
+# Not content-hashed, so cached for a day rather than forever.
+/media/*
+  Cache-Control: public,max-age=86400

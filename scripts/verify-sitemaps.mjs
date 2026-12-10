@@ -1,7 +1,9 @@
 /**
- * Automated verification for ARC's dynamic XML sitemap architecture.
- * Bundles lib/sitemap-data.ts in memory with esbuild (no temp files) and checks
- * XML validity, dates, route handlers, duplicates, and redirect exclusions.
+ * Automated verification for ARC's sitemap: one file at /sitemap.xml, served by
+ * app/sitemap.ts (Next.js writes the XML). Bundles lib/sitemap-data.ts in memory
+ * with esbuild (no temp files) and checks the URL list: one source for
+ * /sitemap.xml, URL count, host, characters, dates, duplicates, and redirect
+ * exclusions.
  */
 
 import assert from "node:assert/strict";
@@ -12,7 +14,8 @@ import esbuild from "esbuild";
 
 const ROOT = process.cwd();
 const ISO_DATETIME_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
-const UNESCAPED_AMP_RE = /&(?!amp;|lt;|gt;|quot;|apos;)/;
+// Characters that would need escaping in a sitemap <loc>; none of ours should have them.
+const XML_SPECIAL_RE = /[&<>"']/;
 
 async function loadSitemapModule() {
   const entry = path.join(ROOT, "lib", "sitemap-data.ts");
@@ -65,9 +68,15 @@ function extractStaticRedirectSources() {
   return sources;
 }
 
-function extractTagValues(xml, tag) {
-  const re = new RegExp(`<${tag}>([\\s\\S]*?)<\\/${tag}>`, "g");
-  return Array.from(xml.matchAll(re), (m) => m[1]);
+/** Every file or folder under dir whose name starts with "sitemap". */
+function findSitemapSources(dir) {
+  const found = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.name.toLowerCase().startsWith("sitemap")) found.push(full);
+    else if (entry.isDirectory()) found.push(...findSitemapSources(full));
+  }
+  return found;
 }
 
 async function main() {
@@ -77,25 +86,27 @@ async function main() {
     SITEMAP_FAMILIES,
     getFamilySitemapEntries,
     getAllSitemapEntries,
-    renderUrlSetXml,
     newest,
     w3cDate,
   } = sitemapMod;
 
-  // One sitemap, served at /sitemap.xml; no index and no child sitemaps.
-  const sitemapDir = path.join(ROOT, "app", "(sitemap)");
-  const routePath = path.join(sitemapDir, "sitemap.xml", "route.ts");
-  assert(
-    fs.existsSync(routePath),
-    `Missing route handler on disk: ${path.relative(ROOT, routePath)}`
-  );
-  const strayRoutes = fs
-    .readdirSync(sitemapDir)
-    .filter((name) => name !== "sitemap.xml");
+  // One sitemap: app/sitemap.ts, which Next.js serves at /sitemap.xml.
+  // Anything else named sitemap* under app/ (an index, child sitemaps, a
+  // sitemap.xml route) or a public/sitemap.xml would compete with it.
+  const sitemapFile = path.join(ROOT, "app", "sitemap.ts");
+  assert(fs.existsSync(sitemapFile), "Missing app/sitemap.ts");
+  const strays = findSitemapSources(path.join(ROOT, "app"))
+    .filter((p) => p !== sitemapFile)
+    .concat(
+      fs.existsSync(path.join(ROOT, "public", "sitemap.xml"))
+        ? [path.join(ROOT, "public", "sitemap.xml")]
+        : []
+    )
+    .map((p) => path.relative(ROOT, p));
   assert.equal(
-    strayRoutes.length,
+    strays.length,
     0,
-    `Only sitemap.xml may be served; remove: ${strayRoutes.join(", ")}`
+    `Only app/sitemap.ts may serve the sitemap; remove: ${strays.join(", ")}`
   );
 
   const entries = getAllSitemapEntries();
@@ -105,64 +116,34 @@ async function main() {
     `Sitemap lists ${entries.length} URLs; one file holds at most 50,000`
   );
 
-  const xml = renderUrlSetXml(entries);
-  assert(
-    xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'),
-    "sitemap.xml: missing XML declaration"
-  );
-  assert(
-    xml.includes("<urlset") && xml.includes("</urlset>"),
-    "sitemap.xml: missing <urlset> wrapper"
-  );
-  assert(
-    !xml.includes("<sitemapindex"),
-    "sitemap.xml: must be a single <urlset>, not a sitemap index"
-  );
-  assert(
-    !xml.includes("<priority>") && !xml.includes("<changefreq>"),
-    "sitemap.xml: must not contain <priority> or <changefreq>"
-  );
-  assert(
-    Buffer.byteLength(xml, "utf8") <= 50 * 1024 * 1024,
-    "sitemap.xml: larger than the 50 MB limit for one file"
-  );
-
-  const locs = extractTagValues(xml, "loc");
-  const lastmods = extractTagValues(xml, "lastmod");
-  assert.equal(locs.length, entries.length, "sitemap.xml: <loc> count mismatch");
-  assert.equal(
-    lastmods.length,
-    entries.length,
-    "sitemap.xml: <lastmod> count mismatch"
-  );
-
   const staticRedirects = extractStaticRedirectSources();
   const seenUrls = new Set();
 
-  for (const rawLoc of locs) {
+  for (const { url, lastModified } of entries) {
     assert(
-      rawLoc.startsWith(SITE_URL),
-      `sitemap.xml: URL does not start with ${SITE_URL}: ${rawLoc}`
+      url.startsWith(SITE_URL),
+      `sitemap: URL does not start with ${SITE_URL}: ${url}`
     );
-    assert(!/\s/.test(rawLoc), `sitemap.xml: URL contains whitespace: ${rawLoc}`);
+    assert(!/\s/.test(url), `sitemap: URL contains whitespace: ${url}`);
     assert(
-      !UNESCAPED_AMP_RE.test(rawLoc),
-      `sitemap.xml: URL contains unescaped '&': ${rawLoc}`
+      !XML_SPECIAL_RE.test(url),
+      `sitemap: URL contains a character that needs XML escaping: ${url}`
     );
-    assert(!seenUrls.has(rawLoc), `sitemap.xml: duplicate URL: ${rawLoc}`);
-    seenUrls.add(rawLoc);
+    assert(!seenUrls.has(url), `sitemap: duplicate URL: ${url}`);
+    seenUrls.add(url);
 
-    const pathname = rawLoc.slice(SITE_URL.length) || "/";
+    const pathname = url.slice(SITE_URL.length) || "/";
     assert(
       !staticRedirects.has(pathname),
-      `sitemap.xml: redirected URL present in sitemap: ${pathname}`
+      `sitemap: redirected URL present in sitemap: ${pathname}`
     );
-  }
 
-  for (const lastmod of lastmods) {
+    const lastmod = w3cDate(lastModified);
     assert(
-      ISO_DATETIME_RE.test(lastmod) && !lastmod.includes("Invalid Date"),
-      `sitemap.xml: invalid <lastmod> '${lastmod}'`
+      lastModified instanceof Date &&
+        !Number.isNaN(lastModified.getTime()) &&
+        ISO_DATETIME_RE.test(lastmod),
+      `sitemap: invalid lastModified for ${url}: '${lastModified}'`
     );
   }
 

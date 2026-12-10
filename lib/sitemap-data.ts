@@ -21,7 +21,8 @@ export const SITE_URL =
 export const SITE_UPDATED = new Date("2026-12-02T00:00:00.000Z");
 
 // Sections of the site. They only group the code: everything is served as one
-// sitemap at /sitemap.xml (far below the 50,000-URL limit for a single file).
+// sitemap at /sitemap.xml by app/sitemap.ts (far below the 50,000-URL limit
+// for a single file).
 export const SITEMAP_FAMILIES = [
   "core",
   "chronotypes",
@@ -269,41 +270,7 @@ export function getFamilySitemapEntries(family: SitemapFamily): SitemapEntry[] {
   }
 }
 
-/** Every URL in the sitemap, section by section. */
+/** Every URL in the sitemap, section by section. app/sitemap.ts serves these. */
 export function getAllSitemapEntries(): SitemapEntry[] {
   return SITEMAP_FAMILIES.flatMap((family) => getFamilySitemapEntries(family));
-}
-
-function escapeXml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;");
-}
-
-export function renderUrlSetXml(entries: SitemapEntry[]): string {
-  const rows = entries
-    .map(
-      (entry) =>
-        `<url>\n<loc>${escapeXml(entry.url)}</loc>\n<lastmod>${w3cDate(entry.lastModified)}</lastmod>\n</url>`
-    )
-    .join("\n");
-
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rows}\n</urlset>\n`;
-}
-
-export function xmlResponse(xml: string): Response {
-  return new Response(xml, {
-    headers: {
-      "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control":
-        "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400",
-    },
-  });
-}
-
-export function sitemapResponse(): Response {
-  return xmlResponse(renderUrlSetXml(getAllSitemapEntries()));
 }

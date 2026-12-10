@@ -8,6 +8,7 @@ import {
   scheduleTimeLabel,
 } from "@/lib/schedule-matrix";
 import { SchedulePage } from "@/components/schedules/SchedulePage";
+import { NOINDEX_ROBOTS } from "@/lib/indexing-gates";
 
 const SITE_URL = "https://arccircadian.com";
 
@@ -38,6 +39,9 @@ export async function generateMetadata({
   return {
     title,
     description,
+    // Every wake-time schedule is ~80-86% the same text as its siblings, so
+    // they all stay out of the index; the /schedules hub is the indexed page.
+    robots: NOINDEX_ROBOTS,
     keywords: [
       `wake up at ${t} schedule`,
       `wake up at ${t} routine`,

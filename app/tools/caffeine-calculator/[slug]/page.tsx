@@ -8,6 +8,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import CaffeineCalculatorClient from "../CaffeineCalculatorClient";
 import { CAFFEINE_DRINKS, getDrinkBySlug, calculateDecayTable } from "@/lib/caffeine-drinks";
 import { mgRemaining } from "@/lib/caffeine";
+import { NOINDEX_ROBOTS, isDrinkIndexable } from "@/lib/indexing-gates";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -34,6 +35,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   return {
     title,
     description,
+    ...(isDrinkIndexable(drink.slug) ? {} : { robots: NOINDEX_ROBOTS }),
     keywords: `${drink.name} caffeine, ${drink.name} caffeine half life, how much caffeine in ${drink.name}, ${drink.name} before bed, caffeine decay calculator, when to stop drinking ${drink.name}`,
     alternates: {
       canonical: `${SITE_URL}/tools/caffeine-calculator/${drink.slug}`,

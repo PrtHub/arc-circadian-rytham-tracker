@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BED_TIMES, parseTimeSlug, timeSlug } from "@/lib/sleep-times";
+import { NOINDEX_ROBOTS, isWakeUpTimePageIndexable } from "@/lib/indexing-gates";
 import {
   SleepTimesPage,
   sleepTimesDescription,
@@ -33,6 +34,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title,
     description,
+    ...(isWakeUpTimePageIndexable(slug) ? {} : { robots: NOINDEX_ROBOTS }),
     alternates: { canonical: url },
     openGraph: { title: `${title} | ARC`, description, url, type: "article" },
     twitter: { card: "summary_large_image", title: `${title} | ARC`, description },

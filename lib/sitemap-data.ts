@@ -7,6 +7,8 @@ import { guidesData } from "@/lib/guides-data";
 import { CAFFEINE_DRINKS } from "@/lib/caffeine-drinks";
 import { COMPATIBILITY_PAIRINGS } from "@/lib/chronotype-compatibility-data";
 import {
+  INDEXED_BEDTIME_SLUGS,
+  INDEXED_WAKE_UP_TIME_SLUGS,
   isBlogPostIndexable,
   isDrinkIndexable,
   isGuideIndexable,
@@ -157,7 +159,13 @@ export function getToolsSitemapEntries(): SitemapEntry[] {
       lastModified: SITE_UPDATED,
     }));
 
-  return [...coreTools, ...caffeineDrinks, ...compatibilityPairings];
+  // Only the sleep-time pages kept indexable; the rest are noindex.
+  const sleepTimes: SitemapEntry[] = [
+    ...[...INDEXED_BEDTIME_SLUGS].map((slug) => `/bedtime/${slug}`),
+    ...[...INDEXED_WAKE_UP_TIME_SLUGS].map((slug) => `/wake-up-time/${slug}`),
+  ].map((path) => ({ url: `${SITE_URL}${path}`, lastModified: SITE_UPDATED }));
+
+  return [...coreTools, ...caffeineDrinks, ...compatibilityPairings, ...sleepTimes];
 }
 
 export function getBlogsSitemapEntries(): SitemapEntry[] {

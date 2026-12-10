@@ -1,7 +1,7 @@
-import { sitemapIndexResponse } from "@/lib/sitemap-data";
+import { sitemapResponse } from "@/lib/sitemap-data";
 
 export const revalidate = 3600;
 
 export function GET() {
-  return sitemapIndexResponse();
+  return sitemapResponse();
 }

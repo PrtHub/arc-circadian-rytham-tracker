@@ -76,150 +76,105 @@ async function main() {
     SITE_URL,
     SITEMAP_FAMILIES,
     getFamilySitemapEntries,
-    renderSitemapIndexXml,
+    getAllSitemapEntries,
     renderUrlSetXml,
     newest,
     w3cDate,
   } = sitemapMod;
 
-  const indexXml = renderSitemapIndexXml();
+  // One sitemap, served at /sitemap.xml; no index and no child sitemaps.
+  const sitemapDir = path.join(ROOT, "app", "(sitemap)");
+  const routePath = path.join(sitemapDir, "sitemap.xml", "route.ts");
   assert(
-    indexXml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'),
-    "Sitemap index must start with UTF-8 XML declaration"
+    fs.existsSync(routePath),
+    `Missing route handler on disk: ${path.relative(ROOT, routePath)}`
+  );
+  const strayRoutes = fs
+    .readdirSync(sitemapDir)
+    .filter((name) => name !== "sitemap.xml");
+  assert.equal(
+    strayRoutes.length,
+    0,
+    `Only sitemap.xml may be served; remove: ${strayRoutes.join(", ")}`
+  );
+
+  const entries = getAllSitemapEntries();
+  assert(entries.length > 0, "Sitemap must list at least one URL");
+  assert(
+    entries.length <= 50000,
+    `Sitemap lists ${entries.length} URLs; one file holds at most 50,000`
+  );
+
+  const xml = renderUrlSetXml(entries);
+  assert(
+    xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'),
+    "sitemap.xml: missing XML declaration"
   );
   assert(
-    indexXml.includes("<sitemapindex") && indexXml.includes("</sitemapindex>"),
-    "Sitemap index must wrap entries in <sitemapindex>...</sitemapindex>"
+    xml.includes("<urlset") && xml.includes("</urlset>"),
+    "sitemap.xml: missing <urlset> wrapper"
+  );
+  assert(
+    !xml.includes("<sitemapindex"),
+    "sitemap.xml: must be a single <urlset>, not a sitemap index"
+  );
+  assert(
+    !xml.includes("<priority>") && !xml.includes("<changefreq>"),
+    "sitemap.xml: must not contain <priority> or <changefreq>"
+  );
+  assert(
+    Buffer.byteLength(xml, "utf8") <= 50 * 1024 * 1024,
+    "sitemap.xml: larger than the 50 MB limit for one file"
   );
 
-  const indexLocs = extractTagValues(indexXml, "loc");
-  const indexLastmods = extractTagValues(indexXml, "lastmod");
+  const locs = extractTagValues(xml, "loc");
+  const lastmods = extractTagValues(xml, "lastmod");
+  assert.equal(locs.length, entries.length, "sitemap.xml: <loc> count mismatch");
   assert.equal(
-    indexLocs.length,
-    indexLastmods.length,
-    "Every <sitemap> in index must have a <lastmod>"
-  );
-
-  for (const d of indexLastmods) {
-    assert(
-      ISO_DATETIME_RE.test(d) && !d.includes("Invalid Date"),
-      `Invalid index <lastmod>: ${d}`
-    );
-  }
-
-  const nonEmptyFamilies = [];
-  for (const family of SITEMAP_FAMILIES) {
-    const entries = getFamilySitemapEntries(family);
-    const expectedLoc = `${SITE_URL}/sitemap-${family}.xml`;
-    if (entries.length === 0) {
-      assert(
-        !indexLocs.includes(expectedLoc),
-        `Empty family '${family}' must not appear in sitemap index`
-      );
-    } else {
-      assert(
-        indexLocs.includes(expectedLoc),
-        `Non-empty family '${family}' missing from sitemap index`
-      );
-      nonEmptyFamilies.push({ family, entries });
-    }
-  }
-
-  assert.equal(
-    indexLocs.length,
-    nonEmptyFamilies.length,
-    "Sitemap index count must match non-empty families count"
+    lastmods.length,
+    entries.length,
+    "sitemap.xml: <lastmod> count mismatch"
   );
 
   const staticRedirects = extractStaticRedirectSources();
   const seenUrls = new Set();
-  const summaryRows = [];
 
-  for (const { family, entries } of nonEmptyFamilies) {
-    const filename = `sitemap-${family}.xml`;
-    const routePath = path.join(ROOT, "app", "(sitemap)", filename, "route.ts");
+  for (const rawLoc of locs) {
     assert(
-      fs.existsSync(routePath),
-      `Missing route handler on disk: ${path.relative(ROOT, routePath)}`
+      rawLoc.startsWith(SITE_URL),
+      `sitemap.xml: URL does not start with ${SITE_URL}: ${rawLoc}`
     );
-
-    const urlsetXml = renderUrlSetXml(entries);
+    assert(!/\s/.test(rawLoc), `sitemap.xml: URL contains whitespace: ${rawLoc}`);
     assert(
-      urlsetXml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'),
-      `${filename}: missing XML declaration`
+      !UNESCAPED_AMP_RE.test(rawLoc),
+      `sitemap.xml: URL contains unescaped '&': ${rawLoc}`
     );
+    assert(!seenUrls.has(rawLoc), `sitemap.xml: duplicate URL: ${rawLoc}`);
+    seenUrls.add(rawLoc);
+
+    const pathname = rawLoc.slice(SITE_URL.length) || "/";
     assert(
-      urlsetXml.includes("<urlset") && urlsetXml.includes("</urlset>"),
-      `${filename}: missing <urlset> wrapper`
+      !staticRedirects.has(pathname),
+      `sitemap.xml: redirected URL present in sitemap: ${pathname}`
     );
-    assert(
-      !urlsetXml.includes("<priority>") && !urlsetXml.includes("<changefreq>"),
-      `${filename}: must not contain <priority> or <changefreq>`
-    );
-
-    const locs = extractTagValues(urlsetXml, "loc");
-    const lastmods = extractTagValues(urlsetXml, "lastmod");
-    assert.equal(
-      locs.length,
-      entries.length,
-      `${filename}: <loc> count mismatch`
-    );
-    assert.equal(
-      lastmods.length,
-      entries.length,
-      `${filename}: <lastmod> count mismatch`
-    );
-
-    for (const rawLoc of locs) {
-      assert(
-        rawLoc.startsWith(SITE_URL),
-        `${filename}: URL does not start with ${SITE_URL}: ${rawLoc}`
-      );
-      assert(
-        !/\s/.test(rawLoc),
-        `${filename}: URL contains whitespace: ${rawLoc}`
-      );
-      assert(
-        !UNESCAPED_AMP_RE.test(rawLoc),
-        `${filename}: URL contains unescaped '&': ${rawLoc}`
-      );
-
-      assert(
-        !seenUrls.has(rawLoc),
-        `${filename}: duplicate URL found across sitemaps: ${rawLoc}`
-      );
-      seenUrls.add(rawLoc);
-
-      const pathname = rawLoc.slice(SITE_URL.length) || "/";
-      assert(
-        !staticRedirects.has(pathname),
-        `${filename}: redirected URL present in sitemap: ${pathname}`
-      );
-    }
-
-    for (const lastmod of lastmods) {
-      assert(
-        ISO_DATETIME_RE.test(lastmod) && !lastmod.includes("Invalid Date"),
-        `${filename}: invalid <lastmod> '${lastmod}'`
-      );
-    }
-
-    const familyNewest = w3cDate(newest(entries.map((e) => e.lastModified)));
-    summaryRows.push({
-      filename,
-      count: entries.length,
-      newestLastmod: familyNewest,
-    });
   }
 
-  assert(seenUrls.size > 0, "Total unique sitemap URLs must be > 0");
+  for (const lastmod of lastmods) {
+    assert(
+      ISO_DATETIME_RE.test(lastmod) && !lastmod.includes("Invalid Date"),
+      `sitemap.xml: invalid <lastmod> '${lastmod}'`
+    );
+  }
 
-  console.log("Sitemap verification passed.\n");
-  console.log("Child Sitemap                | URLs | Newest <lastmod>");
+  console.log("Sitemap verification passed: one sitemap at /sitemap.xml.\n");
+  console.log("Section                      | URLs | Newest <lastmod>");
   console.log("-----------------------------+------+-------------------------");
-  for (const row of summaryRows) {
+  for (const family of SITEMAP_FAMILIES) {
+    const section = getFamilySitemapEntries(family);
+    if (section.length === 0) continue;
+    const sectionNewest = w3cDate(newest(section.map((e) => e.lastModified)));
     console.log(
-      `${row.filename.padEnd(28)} | ${String(row.count).padStart(4)} | ${row.newestLastmod}`
+      `${family.padEnd(28)} | ${String(section.length).padStart(4)} | ${sectionNewest}`
     );
   }
   console.log("-----------------------------+------+-------------------------");

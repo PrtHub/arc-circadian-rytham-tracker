@@ -20,6 +20,8 @@ export const SITE_URL =
 // Fallback release date for static pages without an explicit content date.
 export const SITE_UPDATED = new Date("2026-12-02T00:00:00.000Z");
 
+// Sections of the site. They only group the code: everything is served as one
+// sitemap at /sitemap.xml (far below the 50,000-URL limit for a single file).
 export const SITEMAP_FAMILIES = [
   "core",
   "chronotypes",
@@ -267,6 +269,11 @@ export function getFamilySitemapEntries(family: SitemapFamily): SitemapEntry[] {
   }
 }
 
+/** Every URL in the sitemap, section by section. */
+export function getAllSitemapEntries(): SitemapEntry[] {
+  return SITEMAP_FAMILIES.flatMap((family) => getFamilySitemapEntries(family));
+}
+
 function escapeXml(value: string): string {
   return value
     .replace(/&/g, "&amp;")
@@ -287,21 +294,6 @@ export function renderUrlSetXml(entries: SitemapEntry[]): string {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rows}\n</urlset>\n`;
 }
 
-export function renderSitemapIndexXml(): string {
-  const rows: string[] = [];
-
-  for (const family of SITEMAP_FAMILIES) {
-    const entries = getFamilySitemapEntries(family);
-    if (entries.length === 0) continue;
-    const lastmod = w3cDate(newest(entries.map((e) => e.lastModified)));
-    rows.push(
-      `<sitemap>\n<loc>${escapeXml(`${SITE_URL}/sitemap-${family}.xml`)}</loc>\n<lastmod>${lastmod}</lastmod>\n</sitemap>`
-    );
-  }
-
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rows.join("\n")}\n</sitemapindex>\n`;
-}
-
 export function xmlResponse(xml: string): Response {
   return new Response(xml, {
     headers: {
@@ -312,10 +304,6 @@ export function xmlResponse(xml: string): Response {
   });
 }
 
-export function sitemapIndexResponse(): Response {
-  return xmlResponse(renderSitemapIndexXml());
-}
-
-export function familySitemapResponse(family: SitemapFamily): Response {
-  return xmlResponse(renderUrlSetXml(getFamilySitemapEntries(family)));
+export function sitemapResponse(): Response {
+  return xmlResponse(renderUrlSetXml(getAllSitemapEntries()));
 }

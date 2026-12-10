@@ -1,29 +1,6 @@
 export const APP_STORE_URL =
   "https://apps.apple.com/us/app/arc-circadian-rhythm-tracker/id6758214892";
 
-export const screenshots = [
-  {
-    src: "/01.png",
-    alt: "Stop Fighting Your Body — ARC home screen with Bear chronotype, active protocol block and sunlight countdown",
-  },
-  {
-    src: "/02.png",
-    alt: "Catch the Morning Light — ARC sunlight timer with 16-minute countdown and progress ring",
-  },
-  {
-    src: "/03.png",
-    alt: "Track Your Caffeine — ARC live caffeine decay tracker showing 63mg active and sleep-safe prediction",
-  },
-  {
-    src: "/04.png",
-    alt: "Never Miss Your Window — ARC smart iOS notifications for coffee time, caffeine wall, and wind-down",
-  },
-  {
-    src: "/05.png",
-    alt: "Find Your Chronotype — ARC Wolf chronotype reveal with personalized schedule explanation",
-  },
-];
-
 // Getting started only. What the app does day to day lives in the Features timeline.
 export const steps = [
   {
@@ -205,11 +182,6 @@ export const jsonLdApp = {
     "23 Vetted Scientific Articles in Learn Library",
     "Local-First SQLite On-Device Storage (No Account Required)",
   ],
-  screenshot: screenshots.map((s) => ({
-    "@type": "ImageObject",
-    url: `${SITE_URL}${s.src}`,
-    description: s.alt,
-  })),
   offers: [
     {
       "@type": "Offer",

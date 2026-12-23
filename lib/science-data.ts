@@ -49,7 +49,7 @@ When you bring caffeine back on Day 8, start with one cup and notice how much fu
 
 Some people also delay their first cup until 60 to 90 minutes after waking. It's a popular recommendation; the evidence is mixed, and the best test is your own afternoons. If you log energy check-ins in ARC, Trends shows your afternoon crashes per week, so you can compare a week of later coffee with the week before instead of relying on memory.
 
-For why coffee can leave you more tired in the first place, see [why coffee makes you tired](/blog/why-coffee-makes-you-tired-caffeine-tolerance-adenosine). For timing your last cup, read the [caffeine half-life guide](/guides/caffeine-half-life-optimization-guide).
+For why coffee can leave you more tired in the first place, see [why coffee makes you tired](/blog/why-coffee-makes-you-tired-caffeine-tolerance-adenosine). For timing your last cup, read the [caffeine half-life guide](/tools/caffeine-calculator).
     `,
   },
   {
@@ -77,7 +77,7 @@ Your master clock, the suprachiasmatic nucleus (SCN) in the hypothalamus, keeps 
 5. **Temperature**: A drop in ambient temperature at night and a rise in the morning act as a cue, though a weak one in humans compared with light.
 
 ## Why Light Dominates
-The SCN has a direct line from the eyes, and no other zeitgeber has that. Outdoor daylight is also far brighter than indoor lighting, so a short time outside sends a much clearer signal than a whole morning under ceiling lights. That's why most circadian advice starts with morning light; the [morning sunlight guide](/guides/morning-sunlight-lux-protocol-guide) covers how much you need.
+The SCN has a direct line from the eyes, and no other zeitgeber has that. Outdoor daylight is also far brighter than indoor lighting, so a short time outside sends a much clearer signal than a whole morning under ceiling lights. That's why most circadian advice starts with morning light; the [morning sunlight guide](/tools/sunlight-calculator) covers how much you need.
 
 ## Peripheral Clocks: A Clock in Every Organ
 The SCN isn't the only clock. Almost every tissue, from the liver and gut to muscle and fat, runs its own molecular clock built from the same core genes (CLOCK, BMAL1, PER and CRY). The SCN keeps these peripheral clocks in step through hormones, body temperature and nerve signals, but they also take cues of their own, most strongly from meals. In animal studies, restricting feeding to the wrong time of day shifted the liver clock away from the brain's, while the SCN kept its original timing (Damiola et al., 2000, Genes & Development).
@@ -172,7 +172,7 @@ Put the two curves together and several everyday experiences fall out of it:
 The model points to a few levers:
 1. **Sleep is the only thing that drains Process S.** A short nap (20 minutes or less) takes a little off without making it hard to sleep that night; see [the science of naps](/blog/power-of-naps-science-of-siesta).
 2. **Light strengthens Process C.** Morning daylight keeps your clock on time, and bright light has an immediate alerting effect that can blunt the afternoon dip. A short walk outside after lunch does both.
-3. **Caffeine timing.** Caffeine masks Process S rather than lowering it, so the question is when it wears off. There's no universal cutoff: for one average cup and an average metaboliser, caffeine takes roughly five hours to fall below 50 mg, and a bigger cup, a slower metabolism or an earlier coffee still in your system pushes that earlier. The [caffeine half-life guide](/guides/caffeine-half-life-optimization-guide) goes through the math.
+3. **Caffeine timing.** Caffeine masks Process S rather than lowering it, so the question is when it wears off. There's no universal cutoff: for one average cup and an average metaboliser, caffeine takes roughly five hours to fall below 50 mg, and a bigger cup, a slower metabolism or an earlier coffee still in your system pushes that earlier. The [caffeine half-life guide](/tools/caffeine-calculator) goes through the math.
 4. **Lunch.** A large, high-carbohydrate lunch can make the dip feel deeper for some people, but the dip happens without lunch too.
 
 Delaying your first coffee until 60 to 90 minutes after waking is a popular recommendation; the evidence is mixed, and the best test is your own afternoons.
@@ -248,7 +248,7 @@ In a sleep lab, or at home following careful instructions, you sit in dim light 
 
 ## Moving Your DLMO
 You can't feel your DLMO, but you can move it:
-1. **Morning light moves it earlier.** About 20 minutes outdoors soon after waking is a good daily habit; the [morning sunlight guide](/guides/morning-sunlight-lux-protocol-guide) explains how much you need.
+1. **Morning light moves it earlier.** About 20 minutes outdoors soon after waking is a good daily habit; the [morning sunlight guide](/tools/sunlight-calculator) explains how much you need.
 2. **Dim evenings stop it being pushed later.** Lower the lights and screens in the last couple of hours before bed; the [evening light guide](/guides/evening-blue-light-melatonin-defense-guide) has specifics.
 3. **Consistent timing keeps it stable.** Big swings in wake time at weekends move it around; see [what social jetlag is](/blog/what-is-social-jetlag).
 

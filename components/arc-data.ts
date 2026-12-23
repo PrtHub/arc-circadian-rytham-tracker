@@ -99,13 +99,13 @@ export const plans = [
   },
   {
     name: "Annual",
-    price: "$49.99",
+    price: "$39.99",
     period: "/ year",
     highlight: true,
-    // $49.99 vs 52 × $4.99 = $259.48
-    badge: "Save 81%" as string | null,
+    // $39.99 vs 52 × $4.99 = $259.48
+    badge: "Save 84%" as string | null,
     trial: null as string | null,
-    note: "~$0.96 / week • Billed annually",
+    note: "~$0.77 / week • Billed annually",
     cta: "Get Annual",
   },
 ];
@@ -153,9 +153,8 @@ export const jsonLdApp = {
   "@id": `${SITE_URL}/#app`,
   name: "ARC: Circadian Rhythm Tracker",
   alternateName: [
-    "ARC: Sleep & Energy Tracker",
+    "Circadian Rhythm & Sleep: ARC",
     "ARC Circadian Rhythm Tracker",
-    "ARC 2.0 Living Light",
   ],
   operatingSystem: "iOS 16.4 or later",
   applicationCategory: "HealthApplication",
@@ -164,13 +163,13 @@ export const jsonLdApp = {
   inLanguage: ["en-US", "de"],
   countriesSupported: "US, CA, GB, AU, IN, DE",
   description:
-    "ARC 2.0 Living Light. Stop fighting your body. Discover your chronotype and follow your personalized day plan with dynamic caffeine cutoff, solar morning light Live Activities, and 5-day habit experiment loops.",
+    "Stop fighting your body. Discover your chronotype and follow your personalized day plan with dynamic caffeine cutoff, solar morning light Live Activities, and 5-day habit experiment loops.",
   url: APP_STORE_URL,
   downloadUrl: APP_STORE_URL,
   installUrl: APP_STORE_URL,
   featureList: [
     "22-Step Diagnostic Onboarding across 6 Acts",
-    "Living Light Visual Identity with 7 Biological Phase Gradients",
+    "A screen whose sky follows your phase through the day",
     "The One Ask & Dynamic Day Plan",
     "Dynamic Caffeine Cutoff (<50mg target at bedtime)",
     "Live SVG Caffeine Decay Curve with Tap-to-Scrub",
@@ -195,17 +194,17 @@ export const jsonLdApp = {
       "@type": "Offer",
       price: "4.99",
       priceCurrency: "USD",
-      name: "ARC 2.0 Weekly",
+      name: "ARC Weekly",
       billingIncrement: "P1W",
       description: "Auto-renewing weekly subscription. Cancel anytime in App Store.",
     },
     {
       "@type": "Offer",
-      price: "49.99",
+      price: "39.99",
       priceCurrency: "USD",
-      name: "ARC 2.0 Annual",
+      name: "ARC Annual",
       billingIncrement: "P1Y",
-      description: "Auto-renewing annual subscription. ~$0.96/week.",
+      description: "Auto-renewing annual subscription. ~$0.77/week.",
     },
   ],
   author: {
@@ -243,9 +242,9 @@ export const jsonLdWebPage = {
   "@context": "https://schema.org",
   "@type": "WebPage",
   "@id": `${SITE_URL}/#webpage`,
-  name: "ARC 2.0 Living Light — Circadian Rhythm Tracker & Chronotype App",
+  name: "ARC — Circadian Rhythm Tracker & Chronotype App",
   description:
-    "Stop fighting your biology. ARC 2.0 Living Light maps your day around your chronotype. A caffeine cutoff from every drink you log, a morning light timer, and Trends that measure your afternoon crashes.",
+    "Stop fighting your biology. ARC maps your day around your chronotype. A caffeine cutoff from every drink you log, a morning light timer, and Trends that measure your afternoon crashes.",
   url: SITE_URL,
   inLanguage: "en-US",
   isPartOf: {

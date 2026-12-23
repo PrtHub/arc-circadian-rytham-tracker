@@ -45,7 +45,7 @@ export default function TermsPage() {
             Terms of <span className="font-display italic font-normal text-accent text-3xl sm:text-4xl lg:text-[50px]">Service</span>.
           </h1>
           <p className="text-(--fg-muted) text-sm font-mono">
-            Last Updated: September 2026 · Version 2.0.0 (Living Light)
+            Last updated: December 2026
           </p>
         </header>
 
@@ -78,7 +78,7 @@ export default function TermsPage() {
               ARC offers premium features accessible via recurring auto-renewing subscriptions and in-app purchases:
             </p>
             <ul className="list-disc pl-6 space-y-2.5 text-sm">
-              <li><strong className="text-zinc-200">Subscription Plans:</strong> Available as a weekly subscription ($4.99/week) or an annual subscription ($49.99/year, billed annually). Prices may vary by geographic territory and currency conversion rates established by Apple.</li>
+              <li><strong className="text-zinc-200">Subscription Plans:</strong> Available as a weekly subscription ($4.99/week) or an annual subscription ($39.99/year, billed annually). Prices may vary by geographic territory and currency conversion rates established by Apple.</li>
               <li><strong className="text-zinc-200">Free Trials & Promotional Periods:</strong> If a free trial or promotional period is offered on eligible plans, full access to premium features is granted for the specified duration. To avoid being charged, you must cancel at least 24 hours before the promotional period ends.</li>
               <li><strong className="text-zinc-200">Auto-Renewal:</strong> Subscriptions automatically renew unless auto-renew is disabled at least 24 hours before the end of the current billing cycle.</li>
               <li><strong className="text-zinc-200">How to Cancel:</strong> You can manage or cancel your subscription at any time via your iOS device: <em>Settings &gt; [Your Name] &gt; Subscriptions &gt; ARC &gt; Cancel Subscription</em>.</li>
@@ -100,7 +100,7 @@ export default function TermsPage() {
               4. Intellectual Property
             </h2>
             <p>
-              The ARC logo, Living Light visual system, proprietary algorithms (including the dynamic caffeine cutoff decay engine, astronomical solar calculator, and 5-day experiment loops), brand assets, and content are the exclusive intellectual property of ARC and its creators.
+              The ARC logo, visual design, proprietary algorithms (including the dynamic caffeine cutoff decay engine, astronomical solar calculator, and 5-day experiment loops), brand assets, and content are the exclusive intellectual property of ARC and its creators.
             </p>
           </section>
 

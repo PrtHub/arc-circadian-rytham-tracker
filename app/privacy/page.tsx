@@ -46,7 +46,7 @@ export default function PrivacyPage() {
             Privacy <span className="font-display italic font-normal text-accent text-3xl sm:text-4xl lg:text-[50px]">Policy</span>.
           </h1>
           <p className="text-(--fg-muted) text-sm font-mono">
-            Last Updated: September 2026 · Version 2.0.0 (Living Light)
+            Last updated: September 2026
           </p>
         </header>
 

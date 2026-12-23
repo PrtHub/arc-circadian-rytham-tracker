@@ -9,7 +9,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://arccircadian.com";
 
 export const metadata: Metadata = {
-  title: "Bear Chronotype 9-to-5 Schedule: How 55% of People Master Corporate Hours | ARC",
+  title: "Bear Chronotype 9-to-5 Schedule: How Bears Master Corporate Hours",
   description:
     "A clinically engineered 7:00 AM – 11:00 PM corporate schedule for the Bear chronotype: conquer the 2:30 PM post-lunch slump, optimize the 10 AM focus peak, and protect evening sleep.",
   keywords:
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     canonical: `${SITE_URL}/chronotype/bear-working-9-to-5`,
   },
   openGraph: {
-    title: "Bear Chronotype 9-to-5 Schedule: How 55% of People Master Corporate Hours | ARC",
+    title: "Bear Chronotype 9-to-5 Schedule: How Bears Master Corporate Hours | ARC",
     description:
       "A clinically engineered 7:00 AM – 11:00 PM corporate schedule for the Bear chronotype: conquer the 2:30 PM slump and optimize morning focus peaks.",
     url: `${SITE_URL}/chronotype/bear-working-9-to-5`,
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Bear Chronotype 9-to-5 Schedule: How 55% of People Master Corporate Hours | ARC",
+    title: "Bear Chronotype 9-to-5 Schedule: How Bears Master Corporate Hours | ARC",
     description:
       "A clinically engineered 7:00 AM – 11:00 PM corporate routine for the Bear chronotype: conquer the 2:30 PM slump and optimize focus.",
     creator: "@iPritamX",
@@ -72,7 +72,7 @@ export default function BearWorking9To5Page() {
   const jsonLdArticle = {
     "@context": "https://schema.org",
     "@type": "Article",
-    headline: "Bear Chronotype 9-to-5 Schedule: How 55% of People Master Corporate Hours",
+    headline: "Bear Chronotype 9-to-5 Schedule: How Bears Master Corporate Hours",
     description:
       "A clinically engineered 7:00 AM – 11:00 PM corporate schedule for the Bear chronotype.",
     url: `${SITE_URL}/chronotype/bear-working-9-to-5`,
@@ -134,7 +134,7 @@ export default function BearWorking9To5Page() {
           Bear Chronotype 9-to-5 Schedule
         </h1>
         <p className="text-base sm:text-lg text-zinc-400 max-w-2xl mx-auto leading-relaxed">
-          How the 55% majority masters standard office hours: defeat the 2:30 PM slump, maximize the 10:00 AM focus peak, and enjoy deep sleep every night.
+          How the most common chronotype masters standard office hours: defeat the 2:30 PM slump, maximize the 10:00 AM focus peak, and enjoy deep sleep every night.
         </p>
       </section>
 
@@ -198,8 +198,8 @@ export default function BearWorking9To5Page() {
                 <tr key={idx} className="hover:bg-white/[0.02] transition-colors">
                   <td className="py-3.5 px-3 font-mono font-bold text-white whitespace-nowrap">{row.time}</td>
                   <td className="py-3.5 px-3 font-semibold text-accent whitespace-nowrap">{row.phase}</td>
-                  <td className="py-3.5 px-4 text-zinc-300 text-xs sm:text-sm leading-relaxed">{row.action}</td>
-                  <td className="py-3.5 px-3 text-right text-zinc-400 text-xs font-mono hidden sm:table-cell">{row.biology}</td>
+                  <td className="py-3.5 px-4 text-zinc-300 text-xs sm:text-sm leading-relaxed min-w-[15rem]">{row.action}</td>
+                  <td className="py-3.5 px-3 text-right text-zinc-400 text-xs leading-relaxed w-[11rem] hidden sm:table-cell">{row.biology}</td>
                 </tr>
               ))}
             </tbody>

@@ -43,7 +43,7 @@ const FAQS: ToolFaq[] = [
 
 const RELATED: RelatedLink[] = [
   {
-    href: "/guides/morning-sunlight-lux-protocol-guide",
+    href: "/tools/sunlight-calculator",
     label: "The morning sunlight guide",
     note: "light is what actually moves your clock",
   },
@@ -107,7 +107,7 @@ export default function DaylightSavingPlannerPage() {
             Light does the real work. Morning daylight pulls your clock earlier, and evening light pushes it later. That&apos;s
             why the plan asks for morning light before a spring change and evening light before an autumn one. About 20 minutes
             outside is plenty on most days; never look directly at the sun. Read more in the{" "}
-            <Link href="/guides/morning-sunlight-lux-protocol-guide" className="text-accent hover:underline">
+            <Link href="/tools/sunlight-calculator" className="text-accent hover:underline">
               morning sunlight guide
             </Link>
             .

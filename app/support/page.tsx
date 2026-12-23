@@ -7,7 +7,7 @@ import { Footer } from "@/components/Footer";
 export const metadata: Metadata = {
   title: "Support & Help Center",
   description:
-    "Get help with ARC 2.0. Troubleshoot widgets, Live Activities, subscription restore, chronotype calibration, and contact our engineering team.",
+    "Get help with ARC. Troubleshoot widgets, Live Activities, subscription restore, chronotype calibration, and get in touch.",
   alternates: {
     canonical: "/support",
   },
@@ -31,7 +31,7 @@ const supportCategories = [
     topics: [
       "Enabling Live Activities in iOS Settings",
       "Cutoff widget not updating immediately",
-      "Home screen Living Light phase themes",
+      "Home screen phase themes",
     ],
   },
   {
@@ -132,7 +132,7 @@ export default function SupportPage() {
             How can we <span className="font-display italic font-normal text-accent text-3xl sm:text-4xl lg:text-[50px]">help?</span>
           </h1>
           <p className="text-(--fg-muted) text-sm sm:text-base leading-relaxed">
-            Troubleshoot common questions, learn how the Living Light engine works, or contact our core engineering team directly.
+            Troubleshoot common questions, see how ARC works out your day, or get in touch directly.
           </p>
         </header>
 

@@ -355,7 +355,7 @@ export default async function DrinkCaffeinePage(props: Props) {
           </Link>
 
           <Link
-            href="/guides/caffeine-half-life-optimization-guide"
+            href="/tools/caffeine-calculator"
             className="p-5 rounded-2xl border border-white/10 bg-white/5 hover:border-(--accent)/40 transition-all group block"
           >
             <div className="text-xs font-mono uppercase tracking-widest text-accent font-semibold mb-1">

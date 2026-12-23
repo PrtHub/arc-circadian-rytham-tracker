@@ -122,7 +122,7 @@ export const audienceDetails: Record<string, AudienceDetail> = {
         heading: "Proof, Not Vibes",
         paragraphs: [
           "Trends shows your afternoon crashes per week and whether they're falling, from your own check-ins, plus what each habit changed. ARC can also run a five-day experiment on one change, like an earlier cutoff or a walk before the dip, and \"no difference\" is an allowed verdict.",
-          "If caffeine is your main lever, the [caffeine half-life guide](/guides/caffeine-half-life-optimization-guide) explains why the same cup lands differently at 9 AM and 3 PM.",
+          "If caffeine is your main lever, the [caffeine half-life guide](/tools/caffeine-calculator) explains why the same cup lands differently at 9 AM and 3 PM.",
         ],
       },
       {
@@ -212,7 +212,7 @@ export const audienceDetails: Record<string, AudienceDetail> = {
         heading: "How the Cutoff Works",
         paragraphs: [
           "There's no universal cutoff. For one average cup and an average metaboliser, caffeine takes roughly five hours to fall below 50 mg; a bigger cup, a slower metabolism, or an earlier coffee still in your system pushes that earlier. ARC works it out from your bedtime, how fast you clear caffeine, and everything you've logged today.",
-          "The cutoff has three states: a countdown while you're ahead, passed once the time has gone, and no cup fits when even a small drink would still be above 50 mg at bedtime. The [caffeine half-life guide](/guides/caffeine-half-life-optimization-guide) goes through the math, and [when to stop drinking coffee](/blog/caffeine-timing-when-to-stop-drinking-coffee) covers the everyday version.",
+          "The cutoff has three states: a countdown while you're ahead, passed once the time has gone, and no cup fits when even a small drink would still be above 50 mg at bedtime. The [caffeine half-life guide](/tools/caffeine-calculator) goes through the math, and [when to stop drinking coffee](/blog/caffeine-timing-when-to-stop-drinking-coffee) covers the everyday version.",
         ],
       },
       {
@@ -326,7 +326,7 @@ export const audienceDetails: Record<string, AudienceDetail> = {
         heading: "What Gets Measured",
         paragraphs: [
           "Energy check-ins (low, medium or high) are the outcome. From them, Trends shows afternoon crashes per week, when your dip lands (the median offset after waking), 14-day strips for morning light and cutoff held, and whether your wake time is drifting. At 28 days you get a then-vs-now report.",
-          "ARC doesn't read Apple Health, connect to wearables, or measure cortisol, melatonin or light levels. It runs on one-tap logs. For the light side of the science, see the [morning sunlight guide](/guides/morning-sunlight-lux-protocol-guide).",
+          "ARC doesn't read Apple Health, connect to wearables, or measure cortisol, melatonin or light levels. It runs on one-tap logs. For the light side of the science, see the [morning sunlight guide](/tools/sunlight-calculator).",
         ],
       },
     ],

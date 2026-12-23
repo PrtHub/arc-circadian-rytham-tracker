@@ -135,7 +135,7 @@ export default function SchedulesIndexPage() {
               </h2>
             </div>
             <p className="text-sm text-(--fg-muted) mb-5">
-              The sweet spot for ~55% of the population. Synchronized with natural solar light and standard workday productivity.
+              The most common chronotype (Breus estimates about half of people). Synchronized with natural solar light and standard workday productivity.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {bearSchedules.map((s) => (

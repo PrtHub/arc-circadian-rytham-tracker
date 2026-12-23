@@ -110,8 +110,8 @@ export default function AboutPage() {
             About <span className="font-display italic font-normal text-accent text-3xl sm:text-4xl lg:text-[50px]">ARC</span>
           </h1>
           <p className="text-(--fg-muted) text-base sm:text-lg leading-relaxed">
-            <strong className="text-white">ARC: Circadian Rhythm Tracker</strong> (listed on the Apple App Store as{" "}
-            <strong className="text-white">ARC: Sleep &amp; Energy Tracker</strong>, version 2.0 <em>Living Light</em>) is an iOS-native circadian timing and energy app built to answer one practical question:{" "}
+            <strong className="text-white">ARC: Circadian Rhythm Tracker</strong> (on the US App Store as{" "}
+            <strong className="text-white">Circadian Rhythm &amp; Sleep: ARC</strong>) is an iOS-native circadian timing and energy app built to answer one practical question:{" "}
             <em className="text-accent not-italic font-semibold">why do I feel tired right now, and what is the one thing worth doing about it?</em>
           </p>
         </header>

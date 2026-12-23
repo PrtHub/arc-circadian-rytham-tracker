@@ -153,7 +153,7 @@ export function CircadianThemeProvider() {
         <button
           onClick={() => setIsOpen((prev) => !prev)}
           className="chrome-bar rounded-full px-3.5 py-1.5 flex items-center gap-2.5 text-xs font-bold text-white shadow-2xl hover:border-white/30 transition-all hover:scale-105"
-          title="Click to preview the 7 Living Light circadian sky phases"
+          title="Preview the sky through the day’s seven phases"
           aria-label="Circadian phase switcher"
         >
           <span className="text-sm">{activeConfig.icon}</span>
@@ -175,7 +175,7 @@ export function CircadianThemeProvider() {
           <div className="absolute bottom-12 left-0 w-72 rounded-2xl chrome-bar p-3.5 shadow-2xl border border-white/20 flex flex-col gap-2 backdrop-blur-3xl animate-in fade-in slide-in-from-bottom-3 duration-200">
             <div className="flex items-center justify-between pb-2 border-b border-white/10">
               <div>
-                <p className="text-xs font-bold text-white">Living Light Theme</p>
+                <p className="text-xs font-bold text-white">Sky by time of day</p>
                 <p className="text-[10px] text-[var(--fg-muted)]">
                   Adapts with your biological clock
                 </p>

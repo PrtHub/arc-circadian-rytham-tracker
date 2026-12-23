@@ -938,7 +938,7 @@ Software filters shift screen color from cool blue to a warmer amber tint. This 
 * Choose low-effort, hands-on activities: a paper book, journaling, foam rolling, or conversation.
 * Give your body time to shift out of "on" mode before you turn the light off.
 
-ARC can send a wind-down reminder timed to your bedtime, so the screens-off hour starts without you tracking it. The other half is morning: brighter days appear to make you less sensitive to evening light, and ARC's 20-minute morning-light timer handles that (see the [morning sunlight guide](/guides/morning-sunlight-lux-protocol-guide)).
+ARC can send a wind-down reminder timed to your bedtime, so the screens-off hour starts without you tracking it. The other half is morning: brighter days appear to make you less sensitive to evening light, and ARC's 20-minute morning-light timer handles that (see the [morning sunlight guide](/tools/sunlight-calculator)).
 
 For a fuller evening routine, see [the evening wind-down ritual](/blog/the-3rd-half-evening-wind-down-ritual), and for what melatonin does beyond sleep, [melatonin: more than a sleep hormone](/blog/melatonin-more-than-sleep-hormone).
     `,
@@ -1181,7 +1181,7 @@ Cortisol has a bad reputation as the "stress hormone". In reality, **timing is w
 
 The CAR is triggered mainly by waking itself, but what you do in the first hour shapes how alert you feel:
 
-1. **Outdoor light (the strongest evidence):** Morning light is the main signal that sets your body clock, and studies suggest light after waking can boost the CAR. Outdoor daylight is many times brighter than indoor light, even on a cloudy day. About 20 minutes outside does the job (longer under heavy cloud); a window cuts most of the useful light. Never look directly at the sun. The [morning sunlight guide](/guides/morning-sunlight-lux-protocol-guide) explains why.
+1. **Outdoor light (the strongest evidence):** Morning light is the main signal that sets your body clock, and studies suggest light after waking can boost the CAR. Outdoor daylight is many times brighter than indoor light, even on a cloudy day. About 20 minutes outside does the job (longer under heavy cloud); a window cuts most of the useful light. Never look directly at the sun. The [morning sunlight guide](/tools/sunlight-calculator) explains why.
 2. **A glass of water:** A sensible habit after a night without fluids, but there's no good evidence it changes your CAR.
 3. **Cool water:** Cold water on your face or a brief cool shower is a strong sensory wake-up signal. It feels effective; its effect on the CAR itself hasn't been well studied.
 4. **Getting up and moving:** Sitting up, stretching and a short walk get blood flowing and help clear grogginess. Staying horizontal and scrolling does the opposite.
@@ -1287,7 +1287,7 @@ The research is more mixed than snoozing's reputation. A 2023 study in the *Jour
 To clear grogginess faster, use three kinds of signal together:
 
 ### 1. Light
-Turn on the brightest lights you have, then get outside as soon as you can; daylight is many times brighter than any room. Morning light tells your brain to stop making melatonin and sets your body clock for the day (the [morning sunlight guide](/guides/morning-sunlight-lux-protocol-guide) has the details).
+Turn on the brightest lights you have, then get outside as soon as you can; daylight is many times brighter than any room. Morning light tells your brain to stop making melatonin and sets your body clock for the day (the [morning sunlight guide](/tools/sunlight-calculator) has the details).
 
 ### 2. Cold Water
 Splash cold water on your face a few times. It stimulates the trigeminal nerve and elicits a mild dive reflex, a strong wake-up jolt for your nervous system.
@@ -1749,7 +1749,7 @@ Some small trials suggest dawn simulation helps with winter morning grogginess a
 A sequence for the darker months (roughly October to March in the Northern Hemisphere; April to September in the Southern):
 
 * **06:30 AM:** Dawn simulator starts its 30-minute ramp.
-* **07:00 AM (Wake):** If your doctor has recommended a light box, sit in front of it over breakfast. A typical clinical session is about 30 minutes at 10,000 lux, as agreed with your doctor. That's different from the 20 minutes of everyday outdoor morning light covered in the [morning sunlight guide](/guides/morning-sunlight-lux-protocol-guide).
+* **07:00 AM (Wake):** If your doctor has recommended a light box, sit in front of it over breakfast. A typical clinical session is about 30 minutes at 10,000 lux, as agreed with your doctor. That's different from the 20 minutes of everyday outdoor morning light covered in the [morning sunlight guide](/tools/sunlight-calculator).
 * **After Sunrise:** Get outside for about 20 minutes as early as you can, even under cloud; overcast daylight is still much brighter than indoor light.
 * **12:30 PM (Midday):** Walk outside for 15 minutes around midday, on top of your morning light, whatever the cloud cover. Even overcast winter skies are usually far brighter than office lighting.
 * **05:00 PM (Evening):** As darkness falls early, resist turning every overhead light up to maximum. Warm, lower lamps help protect evening melatonin; the [evening light guide](/guides/evening-blue-light-melatonin-defense-guide) explains why.
@@ -1905,7 +1905,7 @@ Not sure when the sun comes up? The free [morning sunlight calculator](/tools/su
 ## What to Expect
 Many people find mornings feel a little easier and sleepiness arrives a little earlier within the first week, as their body clock settles. In one well-known study, a week of camping with only natural light moved people's melatonin timing about two hours earlier (Wright et al., 2013, Current Biology). You won't be camping, but the same signal is at work, just smaller.
 
-If nothing changes, that's useful to know too. Light is one lever; others are a consistent wake time and a caffeine cutoff that clears before bed. The [morning sunlight guide](/guides/morning-sunlight-lux-protocol-guide) explains the science in detail, and [how to become a morning person](/blog/how-to-become-a-morning-person) builds on this challenge.
+If nothing changes, that's useful to know too. Light is one lever; others are a consistent wake time and a caffeine cutoff that clears before bed. The [morning sunlight guide](/tools/sunlight-calculator) explains the science in detail, and [how to become a morning person](/blog/how-to-become-a-morning-person) builds on this challenge.
 
 ARC's 20-minute morning light timer starts from your real sunrise and runs as a Live Activity on your Lock Screen, so the phone can stay in your pocket, and a 14-day strip on Trends shows how often you held it. Morning light is also one of its five-day experiments, scored against your own history.
     `,

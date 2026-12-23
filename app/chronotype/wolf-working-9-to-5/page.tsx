@@ -9,7 +9,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://arccircadian.com";
 
 export const metadata: Metadata = {
-  title: "Wolf Chronotype 9-to-5 Schedule: How Night Owls Survive & Thrive in Corporate Hours | ARC",
+  title: "Wolf Chronotype 9-to-5 Schedule: How Night Owls Survive & Thrive in Corporate Hours",
   description:
     "A clinically engineered 7:00 AM – 11:30 PM corporate survival routine for the Wolf chronotype: morning light timing, 90-minute coffee delay, afternoon deep work blocks, and weekend jetlag defense.",
   keywords:
@@ -198,8 +198,8 @@ export default function WolfWorking9To5Page() {
                 <tr key={idx} className="hover:bg-white/[0.02] transition-colors">
                   <td className="py-3.5 px-3 font-mono font-bold text-white whitespace-nowrap">{row.time}</td>
                   <td className="py-3.5 px-3 font-semibold text-accent whitespace-nowrap">{row.phase}</td>
-                  <td className="py-3.5 px-4 text-zinc-300 text-xs sm:text-sm leading-relaxed">{row.action}</td>
-                  <td className="py-3.5 px-3 text-right text-zinc-400 text-xs font-mono hidden sm:table-cell">{row.biology}</td>
+                  <td className="py-3.5 px-4 text-zinc-300 text-xs sm:text-sm leading-relaxed min-w-[15rem]">{row.action}</td>
+                  <td className="py-3.5 px-3 text-right text-zinc-400 text-xs leading-relaxed w-[11rem] hidden sm:table-cell">{row.biology}</td>
                 </tr>
               ))}
             </tbody>

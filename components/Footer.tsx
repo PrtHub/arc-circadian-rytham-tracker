@@ -79,7 +79,7 @@ export function Footer() {
         {/* Base Bar */}
         <div className="mt-11 pt-6 border-t border-[rgba(253,246,236,0.14)] flex flex-wrap items-center justify-between gap-4 text-[13.5px] text-[#C3BACB]">
           <span>© {new Date().getFullYear()} ARC. Built on chronobiology.</span>
-          <div className="flex gap-6">
+          <div className="flex flex-wrap gap-x-6 gap-y-2">
             <Link href="/about" className="hover:text-[#FFD9A0] transition-colors">About</Link>
             <Link href="/schedules" className="hover:text-[#FFD9A0] transition-colors">Schedules</Link>
             <Link href="/site-map" className="hover:text-[#FFD9A0] transition-colors">Sitemap</Link>

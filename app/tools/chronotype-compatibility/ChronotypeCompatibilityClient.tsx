@@ -103,14 +103,18 @@ const PAIRING_NOTES: Record<string, Record<string, {
 interface ChronotypeCompatibilityClientProps {
   initialPartnerA?: string;
   initialPartnerB?: string;
+  /** Set on a pairing's own page, which has its own h1. */
+  asSection?: boolean;
 }
 
 export default function ChronotypeCompatibilityClient({
   initialPartnerA = "bear",
   initialPartnerB = "wolf",
+  asSection = false,
 }: ChronotypeCompatibilityClientProps = {}) {
   const [partnerA, setPartnerA] = useState(initialPartnerA);
   const [partnerB, setPartnerB] = useState(initialPartnerB);
+  const QuizHeading = asSection ? "h2" : "h1";
 
   const [p1, p2] = [partnerA, partnerB].sort();
   const notes = PAIRING_NOTES[p1]?.[p2];
@@ -156,9 +160,10 @@ export default function ChronotypeCompatibilityClient({
     <main className="max-w-3xl mx-auto px-6 py-14 min-h-[70vh]">
 
       <header className="mb-12">
-        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight mb-3 leading-tight">
+        {/* On a pairing's own page that page has the h1; the quiz under it is a section. */}
+        <QuizHeading className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight mb-3 leading-tight">
           Chronotype <span className="font-display italic font-normal text-accent text-3xl sm:text-4xl lg:text-[42px]">Compatibility</span> Quiz
-        </h1>
+        </QuizHeading>
         <p className="text-(--fg-muted) text-sm sm:text-base leading-relaxed">
           Pick both of your chronotypes to see how far apart your usual bed and wake times are, and which hours you&apos;re both typically awake.
         </p>
@@ -210,16 +215,16 @@ export default function ChronotypeCompatibilityClient({
               <div className="raised-card p-4">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-green-400 mb-2 font-mono">🟢 Strengths</h4>
                 <ul className="space-y-1.5 text-white text-xs list-disc list-inside">
-                  {notes.strengths.map((str) => (
-                    <li key={str}>{str}</li>
+                  {notes.strengths.map((str, i) => (
+                    <li key={`${i}-${str}`}>{str}</li>
                   ))}
                 </ul>
               </div>
               <div className="raised-card p-4">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-orange-400 mb-2 font-mono">🟠 Friction points</h4>
                 <ul className="space-y-1.5 text-white text-xs list-disc list-inside">
-                  {notes.challenges.map((ch) => (
-                    <li key={ch}>{ch}</li>
+                  {notes.challenges.map((ch, i) => (
+                    <li key={`${i}-${ch}`}>{ch}</li>
                   ))}
                 </ul>
               </div>

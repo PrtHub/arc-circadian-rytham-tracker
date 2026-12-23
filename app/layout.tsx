@@ -32,13 +32,13 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
 
   title: {
-    default: "ARC 2.0 Living Light — Circadian Rhythm Tracker & Chronotype App",
+    default: "ARC — Circadian Rhythm Tracker & Chronotype App",
     // Short suffix: Google shows ~60 characters, so the page title should get them.
     template: "%s | ARC",
   },
 
   description:
-    "Stop fighting your biology. ARC 2.0 Living Light maps your day around your chronotype. A caffeine cutoff from every drink you log, a morning light timer from your real sunrise, and Trends that show from your own check-ins whether it's working.",
+    "Stop fighting your biology. ARC maps your day around your chronotype. A caffeine cutoff from every drink you log, a morning light timer from your real sunrise, and Trends that show from your own check-ins whether it's working.",
 
   keywords: [
     "circadian rhythm tracker",
@@ -62,7 +62,7 @@ export const metadata: Metadata = {
     "social jetlag calculator",
   ],
 
-  applicationName: "ARC 2.0 Living Light",
+  applicationName: "ARC",
 
   // Safari on iOS shows a native "Get" banner for the app.
   itunes: {
@@ -78,7 +78,7 @@ export const metadata: Metadata = {
   },
 
   openGraph: {
-    title: "ARC 2.0 Living Light — Circadian Rhythm Tracker & Chronotype App",
+    title: "ARC — Circadian Rhythm Tracker & Chronotype App",
     description:
       "Stop fighting your body. Discover your chronotype, follow your dynamic daily plan, calculate your last safe coffee, and see from your own check-ins whether your afternoon crashes are falling.",
     siteName: "ARC: Circadian Rhythm Tracker",
@@ -89,9 +89,9 @@ export const metadata: Metadata = {
 
   twitter: {
     card: "summary_large_image",
-    title: "ARC 2.0 Living Light — Circadian Rhythm Tracker",
+    title: "ARC — Circadian Rhythm Tracker",
     description:
-      "Stop fighting your body. Discover your chronotype, track caffeine decay, and see whether your afternoon crashes are falling with ARC 2.0.",
+      "Stop fighting your body. Discover your chronotype, track caffeine decay, and see whether your afternoon crashes are falling with ARC.",
     creator: "@iPritamX",
   },
 
@@ -209,9 +209,8 @@ export default function RootLayout({
                   "@id": `${SITE_URL}/#app`,
                   name: "ARC: Circadian Rhythm Tracker",
                   alternateName: [
-                    "ARC: Sleep & Energy Tracker",
+                    "Circadian Rhythm & Sleep: ARC",
                     "ARC Circadian Rhythm Tracker",
-                    "ARC 2.0 Living Light",
                   ],
                   operatingSystem: "iOS 16.4+",
                   applicationCategory: "HealthApplication",

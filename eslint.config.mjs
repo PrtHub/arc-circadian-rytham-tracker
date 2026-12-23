@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // The landing page's build tool (Node, CommonJS) and the page script it runs inside.
     "scripts/landing/**",
+    ".open-next/**",
+    ".wrangler/**",
   ]),
 ]);
 

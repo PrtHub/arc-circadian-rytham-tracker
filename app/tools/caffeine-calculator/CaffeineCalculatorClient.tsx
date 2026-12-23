@@ -118,6 +118,7 @@ export default function CaffeineCalculatorClient({ initialDrinkName, initialMg }
   ]);
   const [caffeineAmount, setCaffeineAmount] = useState(initialMg ?? 100);
   const [selectedDrink, setSelectedDrink] = useState<string | null>(initialDrinkName ?? null);
+  const CalcHeading = initialDrinkName ? "h2" : "h1";
   const [sensitivity, setSensitivity] = useState("normal");
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -214,9 +215,10 @@ export default function CaffeineCalculatorClient({ initialDrinkName, initialMg }
     <main className="max-w-3xl mx-auto px-6 py-14 min-h-[70vh]">
 
       <header className="mb-12">
-        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight mb-3 leading-tight">
+        {/* On a drink's own page that page has the h1; the calculator under it is a section. */}
+        <CalcHeading className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight mb-3 leading-tight">
           Caffeine <span className="font-display italic font-normal text-accent text-3xl sm:text-4xl lg:text-[42px]">Half-Life &amp; Cutoff</span> Calculator
-        </h1>
+        </CalcHeading>
         <p className="text-(--fg-muted) text-sm sm:text-base leading-relaxed">
           Caffeine&apos;s half-life ranges from about 4 to 7 hours depending on how fast you metabolise it. Add what you&apos;ve already drunk today to find the last time your next drink still leaves under 50 mg in your system at bedtime.
         </p>

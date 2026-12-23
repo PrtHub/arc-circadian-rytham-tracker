@@ -9,7 +9,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://arccircadian.com";
 
 export const metadata: Metadata = {
-  title: "Lion Chronotype 9-to-5 Schedule: How Early Birds Dominate Corporate Hours | ARC",
+  title: "Lion Chronotype 9-to-5 Schedule: How Early Birds Dominate Corporate Hours",
   description:
     "A clinically engineered 5:30 AM – 10:00 PM corporate schedule for the Lion chronotype: front-load deep work, avoid the 3:00 PM afternoon wall, and handle late meetings.",
   keywords:
@@ -198,8 +198,8 @@ export default function LionWorking9To5Page() {
                 <tr key={idx} className="hover:bg-white/[0.02] transition-colors">
                   <td className="py-3.5 px-3 font-mono font-bold text-white whitespace-nowrap">{row.time}</td>
                   <td className="py-3.5 px-3 font-semibold text-accent whitespace-nowrap">{row.phase}</td>
-                  <td className="py-3.5 px-4 text-zinc-300 text-xs sm:text-sm leading-relaxed">{row.action}</td>
-                  <td className="py-3.5 px-3 text-right text-zinc-400 text-xs font-mono hidden sm:table-cell">{row.biology}</td>
+                  <td className="py-3.5 px-4 text-zinc-300 text-xs sm:text-sm leading-relaxed min-w-[15rem]">{row.action}</td>
+                  <td className="py-3.5 px-3 text-right text-zinc-400 text-xs leading-relaxed w-[11rem] hidden sm:table-cell">{row.biology}</td>
                 </tr>
               ))}
             </tbody>
@@ -244,7 +244,7 @@ export default function LionWorking9To5Page() {
           </Link>
 
           <Link
-            href="/tools/chronotype-compatibility/lion-and-bear"
+            href="/tools/chronotype-compatibility/bear-and-lion"
             className="p-5 rounded-2xl border border-white/10 bg-white/5 hover:border-(--accent)/40 transition-all group block"
           >
             <div className="text-xs font-mono uppercase tracking-widest text-accent font-semibold mb-1">

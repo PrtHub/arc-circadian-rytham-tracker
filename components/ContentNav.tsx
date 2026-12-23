@@ -52,7 +52,7 @@ export function ContentNav({ backHref: _backHref, backLabel: _backLabel }: Conte
           {/* Center: Landing page nav links */}
           <nav className="hidden md:flex gap-6 items-center" aria-label="Sections">
             <Link href="/#day" className="text-[14.5px] text-(--mist) hover:text-(--cream) transition-colors">
-              How it works
+              The day
             </Link>
             <Link href="/#cutoff" className="text-[14.5px] text-(--mist) hover:text-(--cream) transition-colors">
               Coffee cutoff
@@ -60,8 +60,8 @@ export function ContentNav({ backHref: _backHref, backLabel: _backLabel }: Conte
             <Link href="/#chronotypes" className="text-[14.5px] text-(--mist) hover:text-(--cream) transition-colors">
               Chronotypes
             </Link>
-            <Link href="/#pricing" className="text-[14.5px] text-(--mist) hover:text-(--cream) transition-colors">
-              Pricing
+            <Link href="/tools" className="text-[14.5px] text-(--mist) hover:text-(--cream) transition-colors">
+              Free tools
             </Link>
             <Link href="/#faq" className="text-[14.5px] text-(--mist) hover:text-(--cream) transition-colors">
               FAQ

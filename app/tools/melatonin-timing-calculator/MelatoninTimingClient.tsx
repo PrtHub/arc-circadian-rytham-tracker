@@ -219,7 +219,7 @@ export default function MelatoninTimingClient() {
           Get an automatic {formatClock(windDownStart)} Wind-Down cue on iPhone.
         </h2>
         <p className="text-(--fg-muted) mb-6 max-w-lg mx-auto text-sm sm:text-base">
-          ARC shifts your phone&apos;s Living Light sky into evening &amp; wind-down before bedtime, reminds you when melatonin onset starts, and flags any residual caffeine still keeping your brain alert.
+          ARC moves your screen into evening &amp; wind-down before bedtime, reminds you when melatonin onset starts, and flags any residual caffeine still keeping your brain alert.
         </p>
         <AppStoreButton
           size="lg"

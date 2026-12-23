@@ -10,7 +10,7 @@ interface CalculativeAppCalloutProps {
 }
 
 export function CalculativeAppCallout({
-  badge = "ARC 2.0 on iOS",
+  badge = "ARC for iPhone",
   title,
   description,
   featureBullets = [

@@ -100,8 +100,9 @@ export default async function ChronotypePairingPage(props: Props) {
     },
   };
 
+  // "lion-and-bear" is an alias of "bear-and-lion", so list each real page once.
   const otherPairings = Object.values(COMPATIBILITY_PAIRINGS).filter(
-    (p) => p.slug !== pairing.slug
+    (p, i, all) => p.slug !== pairing.slug && all.findIndex((q) => q.slug === p.slug) === i
   );
 
   const relatedLinks: RelatedLink[] = [
@@ -178,6 +179,7 @@ export default async function ChronotypePairingPage(props: Props) {
       <ChronotypeCompatibilityClient
         initialPartnerA={pairing.typeA.slug}
         initialPartnerB={pairing.typeB.slug}
+        asSection
       />
 
       {/* Synchronized Daily Comparison Matrix Table for Featured Snippets */}

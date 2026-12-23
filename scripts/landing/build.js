@@ -1,37 +1,33 @@
 #!/usr/bin/env node
 /**
- * Builds the arccircadian.com home page from the app itself.
+ * Exports what the arccircadian.com home page shows of the app, from the app itself.
  *
- *   npm run landing          → writes the page into this site, and a standalone
- *                              copy to scripts/landing/dist/index.html
- *   npm run landing:check    → also full-page screenshots, for a look
+ *   npm run landing                → writes components/landing/generated/ and public/media/
+ *   npm run landing:shots          → also the social card and full-page shots, from a
+ *                                    running site (default http://localhost:3000)
  *
- * It reads the app repo (ARC_APP, default D:/apps/chrono next to this one):
- * the App Store generator's screens, the locales, the engine. The film and the
- * closing band are rendered there too (see scripts/landing/README.md).
+ * The page is React: components/landing/*.tsx, styled by app/landing.css. This
+ * build writes only what the app states, into components/landing/generated/
+ * (see scripts/landing/README.md). It reads the app repo (ARC_APP, default
+ * D:/apps/chrono next to this one): the App Store generator's screens, the
+ * locales, the engine.
  *
- * ## Why a build, not a hand-written page
+ * ## Why a build, not a hand-written copy
  *
  * The site that was live said "Afternoon dip" after the app said "Energy dip",
- * "$39.99" after the price moved, and "50% of people are Bears" beside an app
- * that says 55. Every one of those is a second copy of something the app already
- * states, edited in one place and not the other.
- *
- * So nothing the app states is written here:
+ * and "50% of people are Bears" beside an app that says 55. Every one of those
+ * is a second copy of something the app already states, edited in one place
+ * and not the other. So nothing the app states is written in the page:
  *
  * - **Phones** are the App Store generator's own screen functions, run against
- *   the locale files — the same markup as the store screenshots.
+ *   the locale files: the same screens as the store screenshots, as React trees.
  * - **App copy** (phase labels, the cutoff label, chronotype names and blurbs,
  *   the caffeine questions, drink names) is read through `S()`, and a missing
  *   key fails the build.
  * - **The calculator** is `lib/cutoff.ts` and `lib/caffeine.ts`, compiled, so it
  *   gives the answer the app gives.
- * - **Prices** are the paywall's own fallbacks, which `check-logic` already keeps
- *   in step with each other.
  * - **Chronotype facts and palettes** come from `steps.tsx`, `lib/protocol.ts`
  *   and `tokens.js`.
- *
- * Only the marketing copy lives in `scripts/landing/src/page.html`.
  */
 const fs = require("fs");
 const os = require("os");
@@ -39,6 +35,7 @@ const path = require("path");
 const vm = require("vm");
 const { execFileSync } = require("child_process");
 const { createRequire } = require("module");
+const { toTree } = require("./screen-tree");
 
 /* The app repo, whose generator, locales and engine the page is built from. */
 const ROOT = path.resolve(process.env.ARC_APP || path.join(__dirname, "..", "..", "..", "..", "apps", "chrono"));
@@ -46,42 +43,30 @@ if (!fs.existsSync(path.join(ROOT, "appstore", "generator", "frames.js"))) {
   console.error(`\n  ✗ ${ROOT} is not the ARC app repo; set ARC_APP to it\n`);
   process.exit(1);
 }
-/* Its tools too (sharp, puppeteer), the versions the generator runs with. */
+/* Its tools too (sharp, puppeteer, typescript), the versions the generator runs with. */
 const appRequire = createRequire(path.join(ROOT, "package.json"));
 const sharp = appRequire("sharp");
-/* This website repo, which the page is written into. */
-const SITE_ROOT = path.resolve(__dirname, "..", "..");
+/* This website repo, which the page lives in. */
+const SITE = path.resolve(__dirname, "..", "..");
 const GEN = path.join(ROOT, "appstore", "generator");
-const OUT = path.join(__dirname, "dist");
-const MEDIA = path.join(OUT, "media");
+const LANDING = path.join(SITE, "components", "landing");
+const OUT_GEN = path.join(LANDING, "generated");
+const PUBLIC_MEDIA = path.join(SITE, "public", "media");
+/* The film and the closing band, rendered by the app repo's generator (see README). */
+const MEDIA = path.join(__dirname, "dist", "media");
 const LANG = "en";
-const CHECK = process.argv.includes("--check");
-/* `--no-site` builds dist/ only, without touching the site. */
-const SITE_REPO = process.argv.includes("--no-site") ? "" : SITE_ROOT;
-
-/* The head needs the absolute address; the page's own links stay relative. */
-const ORIGIN = "https://arccircadian.com";
-const SITE = "";
-const APP_STORE_URL =
-  "https://apps.apple.com/us/app/arc-circadian-rhythm-tracker/id6758214892";
-const APP_STORE_ID = "6758214892";
+const shootArg = process.argv.find((a) => a === "--shoot" || a.startsWith("--shoot="));
+const SHOOT_URL = shootArg ? (shootArg.split("=")[1] || "http://localhost:3000").replace(/\/$/, "") : "";
 
 const fail = (msg) => {
   console.error(`\n  ✗ ${msg}\n`);
   process.exit(1);
 };
-const esc = (s) =>
-  String(s)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
 
 /* ── strings, merged exactly as the store generator merges them ─────────── */
 
 function buildStrings(lang) {
-  const read = (f) =>
-    JSON.parse(fs.readFileSync(path.join(ROOT, "locales", lang, f), "utf8"));
+  const read = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, "locales", lang, f), "utf8"));
   return { ...read("common.json"), ...read("app.json"), onboarding: read("onboarding.json") };
 }
 const STRINGS = buildStrings(LANG);
@@ -186,7 +171,6 @@ const MOMENTS = [
   G.FRAMES.push({
     file: "06-your-day", phase: "windDown",
     cap: "Forgot to log<br><em>something?</em>",
-    sub: "Your day shows everything you logged, in order. Add what you missed or fix a time, and ARC updates the rest.",
     phone: { dx: 6, rot: 2.5 },
     objs: [], pops: [],
     screen: () => G.llYourDay({
@@ -208,53 +192,22 @@ const MOMENTS = [
   frameById["06-your-day"] = G.FRAMES[G.FRAMES.length - 1];
 }
 
-/* The one line under each moment's headline. Marketing copy — the facts are the app's. */
-const LINE = {
-  "01-why-youre-tired":
-    "One sentence on what your body is doing, and the one thing that helps. This morning, that’s twenty minutes of daylight.",
-  "02-last-safe-coffee":
-    "Worked out from your bedtime and how fast you clear caffeine. Log a cup and the time moves.",
-  "03-learns-your-dip":
-    "Tap when you crash. After about ten days ARC plans around the dip it measured, not the one you guessed.",
-  "04-see-it-working":
-    "Crashes counted week by week, and five-day experiments that say so plainly when something made no difference.",
-  "05-home-screen":
-    "Widgets that change with your phase: the sentence, the one thing to do, and your coffee cutoff.",
-  "06-your-day":
-    "Everything you logged, in order. Fix a time or add what you missed, and the rest of ARC updates.",
-};
-
-/* A link under a moment, where the page has more on it. */
-const MORE = {
-  "02-last-safe-coffee": { href: "#cutoff", text: "Try it with your bedtime" },
-};
-
+const statusOf = (html) => (html.match(/class="status">\s*<span>([^<]+)<\/span>/) || [])[1];
 for (const m of MOMENTS) {
   const f = frameById[m.id];
   if (!f) fail(`frames.js has no frame "${m.id}"`);
   m.frame = f;
-  m.phase = f.phase;
-  m.label = G.S("today.phaseLabel." + f.phase);
-  m.time = G.clockText(m.at);
   m.screen = f.screen();
-  m.pop = f.pops[0] ? f.pops[0].html() : "";
-  const shown = (m.screen.match(/class="status">\s*<span>([^<]+)<\/span>/) || [])[1];
-  if (shown !== G.statusTime(m.at)) {
-    fail(`${m.id}: the page says ${G.statusTime(m.at)} but the phone's status bar says ${shown}`);
+  if (statusOf(m.screen) !== G.statusTime(m.at)) {
+    fail(`${m.id}: the page says ${G.statusTime(m.at)} but the phone's status bar says ${statusOf(m.screen)}`);
   }
 }
-const IDENTITY = G.llIdentity();
-
-/* The winter morning: the frame, and the facts the section states in words. */
 const WFRAME = G.winterFrame(WINTER);
-const WINTER_MOMENT = {
-  frame: WFRAME, phase: WFRAME.phase, time: G.clockText(WINTER.now),
-  screen: WFRAME.screen(), pop: WFRAME.pops[0] ? WFRAME.pops[0].html() : "",
-};
-{
-  const shown = (WINTER_MOMENT.screen.match(/class="status">\s*<span>([^<]+)<\/span>/) || [])[1];
-  if (shown !== G.statusTime(WINTER.now)) fail(`winter: the phone's status bar says ${shown}, not ${G.statusTime(WINTER.now)}`);
+const WSCREEN = WFRAME.screen();
+if (statusOf(WSCREEN) !== G.statusTime(WINTER.now)) {
+  fail(`winter: the phone's status bar says ${statusOf(WSCREEN)}, not ${G.statusTime(WINTER.now)}`);
 }
+const IDENTITY = G.llIdentity();
 if (G.MISSES.length) fail("missing strings: " + [...new Set(G.MISSES)].join(", "));
 
 /* ── facts the app states ────────────────────────────────────────────────── */
@@ -276,50 +229,32 @@ if (SHARPEST.bear[0] !== DAYFACTS.identity.peakStart || SHARPEST.bear[1] !== DAY
 }
 
 /*
- * How onboarding assigns the type — `Calculating` in steps.tsx. Read rather than
- * restated, so a moved boundary changes the sentence on the card.
+ * How onboarding assigns the type (`Calculating` in steps.tsx): each card's
+ * typical wake time has to sit inside its type's rule.
  */
 const steps = fs.readFileSync(path.join(ROOT, "components/onboarding/steps.tsx"), "utf8");
 const byWake = [...steps.matchAll(/\{\s*max:\s*([\d\s*+]+),\s*type:\s*"(\w+)"\s*\}/g)].map(
   (m) => ({ max: vm.runInNewContext(m[1]), type: m[2] }),
 );
 if (byWake.length !== 3 || !/sleepQuality === "poor"\)?\s*(\?|return)\s*"dolphin"/.test(steps)) {
-  fail("steps.tsx: the chronotype rule changed shape; update the card sentences here");
+  fail("steps.tsx: the chronotype rule changed shape; check the cards' wake times here");
 }
-
-/* The paywall's fallback prices — the numbers check-logic keeps in step. */
-const paywall = fs.readFileSync(path.join(ROOT, "components/onboarding/Paywall.tsx"), "utf8");
-const price = (plan) => {
-  const m = paywall.match(new RegExp(plan + ':\\s*"\\$([0-9]+\\.[0-9]{2})"'));
-  if (!m) fail(`Paywall.tsx: no fallback price for ${plan}`);
-  return Number(m[1]);
-};
-const PRICES = { weekly: price("weekly"), annual: price("annual") };
-const money = (n) => "$" + n.toFixed(2);
-/* The paywall's own arithmetic, so "Save X%" here is the badge there. */
-const savePct = Math.round(
-  ((PRICES.weekly * 52 - PRICES.annual) / (PRICES.weekly * 52)) * 100,
-);
+if (!(TYPE_WAKE.lion <= byWake[0].max && TYPE_WAKE.bear > byWake[0].max && TYPE_WAKE.bear <= byWake[1].max && TYPE_WAKE.wolf > byWake[1].max)) {
+  fail("a card's typical wake time no longer fits its type's rule in steps.tsx");
+}
 
 /* ── the cutoff engine, compiled from the app ────────────────────────────── */
 
+const tscJs = path.join(ROOT, "node_modules", "typescript", "lib", "tsc.js");
 function compileEngine() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "arc-web-"));
   try {
     execFileSync(
       process.execPath,
-      [
-        path.join(ROOT, "node_modules", "typescript", "lib", "tsc.js"),
-        "lib/caffeine.ts",
-        "lib/cutoff.ts",
-        "--outDir", tmp,
-        "--module", "commonjs",
-        "--target", "es2019",
-        "--skipLibCheck",
-        "--moduleResolution", "node",
+      [tscJs, "lib/caffeine.ts", "lib/cutoff.ts", "--outDir", tmp, "--module", "commonjs", "--target", "es2019",
+        "--skipLibCheck", "--moduleResolution", "node",
         // See check-logic.js: TS 6 refuses listed files beside a tsconfig.
-        "--ignoreConfig",
-      ],
+        "--ignoreConfig"],
       { cwd: ROOT, stdio: "pipe" },
     );
   } catch {
@@ -342,16 +277,56 @@ function compileEngine() {
   fs.rmSync(tmp, { recursive: true, force: true });
   return code;
 }
-const ENGINE = compileEngine();
+const ENGINE_SRC = compileEngine();
 
 /* The engine has to run, and give the answer check-logic pins for the app. */
-const engine = vm.runInNewContext(ENGINE);
+const engine = vm.runInNewContext(ENGINE_SRC);
 const probe = engine.cutoff.computeCutoff({
-  bedtime: "23:00", sensitivity: "normal", entries: [], nextDoseMg: 95,
-  now: new Date(2026, 9, 27, 12, 0),
+  bedtime: "23:00", sensitivity: "normal", entries: [], nextDoseMg: 95, now: new Date(2026, 9, 27, 12, 0),
 });
 if (probe.exhausted || probe.minutes < 12 * 60 || probe.minutes > 20 * 60) {
   fail("the compiled cutoff engine gave an implausible answer: " + JSON.stringify(probe));
+}
+
+/* ── Ask ARC: the page's own logic (components/landing/ask.ts), run here on the app's strings ── */
+
+const ts = appRequire("typescript");
+const askTs = fs.readFileSync(path.join(LANDING, "ask.ts"), "utf8");
+const askModule = { exports: {} };
+vm.runInNewContext(
+  ts.transpileModule(askTs, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2019 } }).outputText,
+  { exports: askModule.exports, module: askModule },
+);
+const ASK_ACTION = DAYFACTS.rise.action;
+const flat = (o, pre = "", out = {}) => {
+  for (const [k, v] of Object.entries(o)) {
+    if (typeof v === "string") out[pre + k] = v;
+    else if (v && typeof v === "object") flat(v, pre + k + ".", out);
+  }
+  return out;
+};
+const ASK_T = Object.fromEntries(Object.entries(flat(STRINGS)).filter(([k]) =>
+  k.startsWith("today.ask.") || k.startsWith("duration.") ||
+  k === `today.why.${ASK_ACTION}` || k === `today.action.${ASK_ACTION}.title`));
+/* The page renders the answers' one markup, <b>; anything else would show as text. */
+for (const [k, v] of Object.entries(ASK_T)) {
+  if (/<(?!\/?b>)/.test(v)) fail(`locale string ${k} has markup other than <b>, which the page shows as text`);
+}
+const ASK = askModule.exports.makeAsk(engine, ASK_T, G.clockText);
+const ASK_NOW = DAYFACTS.rise.now;
+const askInput = { bed: "23:00", sens: "normal", dose: 95, now: new Date(2026, 6, 15, Math.floor(ASK_NOW / 60), ASK_NOW % 60), action: ASK_ACTION };
+const askFirst = ASK.answer("how", askInput);
+if (!askFirst[0].includes(G.clockText(DAYFACTS.rise.cutMin))) {
+  fail("Ask ARC's first answer no longer gives the cutoff the Today behind it shows");
+}
+const ASK_SCREEN = G.llAsk(DAYFACTS.rise, {
+  turns: [{ q: ASK.question("how", askInput), a: askFirst }],
+  next: ASK.offered(["how"]).map((id) => ASK.question(id, askInput)),
+});
+const askFg = (ASK_SCREEN.match(/class="ll-asheet"[^>]*data-fg="([^"]+)"/) || [])[1];
+if (!askFg) fail("the Ask sheet has no data-fg; the page cannot colour its answers");
+for (const cls of ["ll-athread", "ll-anext", "ll-achips", "ll-adone"]) {
+  if (!ASK_SCREEN.includes(`class="${cls}"`)) fail(`the Ask sheet has no .${cls} for the page to bring to life`);
 }
 
 /* ── the phone CSS, from the generator's stylesheet ─────────────────────── */
@@ -364,496 +339,329 @@ function cssBetween(from, to) {
   if (a < 0 || b < 0) fail(`generator CSS: cannot find "${from}"`);
   return genStyle.slice(a, b);
 }
+/*
+ * The device (frame, screen, island, status bar), the pop-out container, and
+ * the redesigned screens' own section. The 2.0.2 screens' CSS between them is
+ * for the reels and is left out. The Ionicons face is dropped: the icons are
+ * inline SVG here (see ART.ion above).
+ */
+const llAt = genStyle.lastIndexOf("/*", genStyle.indexOf("2.0.3 — the redesigned screens"));
+if (llAt < 0) fail("generator CSS: cannot find the 2.0.3 screens section");
+const PHONE_CSS = (cssBetween("/* ── device ──", "/* ── app UI") +
+  ".pop{position:absolute;z-index:5;container-type:inline-size;--pt:345;}\n" + genStyle.slice(llAt))
+  .replace(/@font-face\{\s*font-family:"Ionicons";[^}]*\}/, "")
+  .replace(/url\("\.\.\/\.\.\/assets\/grain\.png"\)/g, 'url("/media/grain.png")');
+if (/\.\.\/\.\.\//.test(PHONE_CSS)) fail("generator CSS: a relative url() is left in the phone CSS");
 
-/* ── assets ──────────────────────────────────────────────────────────────── */
+/* ── the screens, as React trees ─────────────────────────────────────────── */
 
-async function dataUri(file, size, format = "webp") {
-  let img = sharp(file).resize(size, size, { fit: "inside", withoutEnlargement: true });
-  img = format === "png" ? img.png({ compressionLevel: 9 }) : img.webp({ quality: 84 });
-  const buf = await img.toBuffer();
-  return `data:image/${format};base64,${buf.toString("base64")}`;
+/* The redesigned screens draw everything inline; an image path left in one is a screen the page cannot show. */
+const noAssets = (html, where) => {
+  if (/src="assets\//.test(html)) fail(`${where} refers to an image under assets/, which the page does not ship`);
+  return html;
+};
+
+/*
+ * One page holds several copies of some screens (the hero has every phase's
+ * Today), and a screen's SVG gradients are found by id. Suffixing the ids per
+ * copy keeps each `url(#…)` pointing at its own gradient, not one in a hidden copy.
+ */
+const ownIds = (htmls, tag) => {
+  const ids = [...new Set(htmls.flatMap((h) => [...h.matchAll(/\sid="([\w-]+)"/g)].map((x) => x[1])))];
+  return htmls.map((html) => ids.reduce((h, id) => h
+    .replace(new RegExp(`(\\sid=")${id}(")`, "g"), `$1${id}-${tag}$2`)
+    .replace(new RegExp(`url\\(#${id}\\)`, "g"), `url(#${id}-${tag})`), html));
+};
+const tree = (html, where) => toTree(noAssets(html, where), where, fail);
+
+/*
+ * A frame's phone and its pop-out card. In a frame the phone is 76cqw wide and
+ * its left edge sits at 12 + dx; the same offsets as a share of the phone keep
+ * the card where the store shows it. A card with an anchor is centred on that
+ * element once the phone has laid out (AnchoredPop), so `top` is only where it starts.
+ */
+const pct = (n) => n.toFixed(1) + "%";
+function phoneOf(frame, screenHtml, tag, where) {
+  const p = frame.pops[0];
+  const [screen, popHtml] = ownIds([screenHtml, p ? p.html() : ""], tag);
+  const out = { screen: tree(screen, where), tilt: `${frame.phone.rot}deg` };
+  if (p) {
+    out.pop = {
+      screen: tree(popHtml, where + " pop-out"),
+      left: pct(((p.x - (12 + frame.phone.dx)) / 76) * 100),
+      top: pct(p.y * 100),
+      width: pct(Math.min(108, (p.w / 76) * 100)),
+      rot: `${p.rot}deg`,
+      ...(p.anchor ? { anchor: p.anchor, nudge: p.nudge || 0 } : {}),
+    };
+  }
+  if (frame.file === "05-home-screen") out.cropped = true;
+  return out;
 }
+
+const STORY_PHONES = Object.fromEntries(MOMENTS.map((m) => [m.id, phoneOf(m.frame, m.screen, m.id.slice(0, 2), m.id)]));
+const WINTER_PHONE = phoneOf(WFRAME, WSCREEN, "winter", "winter");
+
+/*
+ * The hero holds Today at every part of the day; CSS shows the one for the
+ * root's `data-phase`, which the site's layout sets before first paint from the
+ * visitor's clock, so the right phone is the first one drawn. Night shows the reveal.
+ */
+const HERO_FACTS = { rise: DAYFACTS.rise, peak: DAYFACTS.peak, dip: DAYFACTS.dip, evening: DAYFACTS.evening, windDown: DAYFACTS.wind };
+const HERO_SLOTS = [
+  ...Object.entries(HERO_FACTS).map(([phase, F]) => {
+    if (F.phase !== phase) fail(`day.js: the ${phase} moment is in ${F.phase}`);
+    return { phase, html: G.llToday(F), caption: `${G.S("today.phaseLabel." + phase)} · ${G.clockText(F.now)}` };
+  }),
+  { phase: "night", html: IDENTITY, caption: G.S("today.phaseLabel.night") },
+];
+/* The layout's pre-paint script names the parts of the day in this order; the hero's data is indexed by it. */
+const PARTS = ["rise", "peak", "dip", "evening", "windDown", "night"];
+const layout = fs.readFileSync(path.join(SITE, "app/layout.tsx"), "utf8");
+if (!layout.includes(`var phases = ${JSON.stringify(PARTS).replace(/,/g, ", ")}`)) {
+  fail("app/layout.tsx no longer names the parts of the day as the hero expects (rise, peak, dip, evening, windDown, night)");
+}
+if (MOMENTS.slice(0, 5).some((m, i) => m.frame.phase !== PARTS[i])) fail("the store frames 01–05 are no longer rise → wind-down in order");
+const HERO_PHONES = HERO_SLOTS.map((s) => ({ phase: s.phase, screen: tree(ownIds([s.html], "hero-" + s.phase)[0], "hero " + s.phase) }));
+
+const CHRONO_SCREEN = tree(ownIds([IDENTITY], "chrono")[0], "chronotype reveal");
+const ASK_TREE = tree(ownIds([ASK_SCREEN], "ask")[0], "Ask ARC");
+const CHRONOS = ["lion", "bear", "wolf", "dolphin"];
+const ANIMALS = Object.fromEntries(CHRONOS.map((t) => {
+  const svg = ART.animal[t] && ART.animal[t].awake;
+  if (!svg) fail(`ART has no ${t}`);
+  return [t, tree(ownIds([svg], "card-" + t)[0], `the ${t}`)];
+}));
+
+/* ── the page's data ─────────────────────────────────────────────────────── */
+
+for (const f of ["arc-day.mp4", "arc-day.webp", "arc-day.json", "arc-header.mp4", "arc-header.webp"]) {
+  if (!fs.existsSync(path.join(MEDIA, f))) {
+    fail(`scripts/landing/dist/media/${f} is missing. In the app repo run\n` +
+      `    node appstore/generator/app-preview.js --web="${MEDIA}"\n` +
+      `    node appstore/generator/creative-motion.js --web="${MEDIA}"`);
+  }
+}
+/* The film's chapters are its title cards, timed by the renderer. */
+const FILM = JSON.parse(fs.readFileSync(path.join(MEDIA, "arc-day.json"), "utf8"));
+if (FILM.chapters.length !== 6) fail(`arc-day.json: ${FILM.chapters.length} chapters, expected one per store frame`);
+
+/*
+ * The In-App Event the winter section leads with, as submitted in App Store
+ * Connect; after `until` it reads "Dark mornings". The section itself shows in
+ * the dark-morning months, 1 Nov to 28 Feb, wherever the page is read.
+ */
+const WINTER_EVENT = { name: "Winter Light Window", from: "21 Dec", to: "21 Jan", until: 20270121 };
+const [wy, wm, wd] = WINTER.date;
+const wDate = new Date(wy, wm - 1, wd).toLocaleDateString("en-GB", { day: "numeric", month: "long" });
+if (WINTER.hero.at !== WINTER.windowStart || WINTER.hero.reason !== "sunrise") {
+  fail("winter: the light ask no longer sits at sunrise; the section's facts would be wrong");
+}
+
+/* "9 AM", or "9:30 AM" off the hour: the reveal's way of writing its hours. */
+const hour = (min) => {
+  const m = ((min % 1440) + 1440) % 1440, hh = Math.floor(m / 60), mm = m % 60;
+  return `${hh % 12 || 12}${mm ? ":" + String(mm).padStart(2, "0") : ""} ${hh < 12 ? "AM" : "PM"}`;
+};
+const capText = (cap) => cap.replace(/<br>/g, " ").replace(/<\/?em>/g, "");
+const DRINKS = ["espresso", "drip_coffee", "double_espresso", "cold_brew", "matcha", "black_tea", "energy_drink"];
+const sens = (id) => ({
+  id,
+  label: G.S(`onboarding.sensitivity.options.${id}.label`),
+  sub: G.S(`onboarding.sensitivity.options.${id}.sub`),
+});
+
+const DATA = {
+  moments: MOMENTS.map((m, i) => {
+    if (!G.SKY[i]) fail(`${m.id}: no sky`);
+    return {
+      id: m.id,
+      time: G.clockText(m.at),
+      label: G.S("today.phaseLabel." + m.frame.phase),
+      title: capText(m.frame.cap),
+      sky: { zen: G.SKY[i].zen, hor: G.SKY[i].hor },
+    };
+  }),
+  hero: PARTS.map((phase, i) => ({
+    phase,
+    sky: { zen: G.SKY[i].zen, hor: G.SKY[i].hor },
+    accent: phase === "night" ? "#C9CFFF" : G.PHASE[phase].accent,
+    stars: i >= 4 ? "0.85" : "0",
+    caption: HERO_SLOTS[i].caption,
+  })),
+  film: {
+    duration: FILM.duration,
+    width: FILM.width,
+    height: FILM.height,
+    label: `ARC's app preview: one day with the app, in ${Math.round(FILM.duration)} seconds`,
+    chapters: FILM.chapters.map((c, i) => ({
+      start: c.start,
+      end: i + 1 < FILM.chapters.length ? FILM.chapters[i + 1].start : FILM.duration,
+      title: c.title,
+    })),
+  },
+  winter: {
+    season: { from: 1101, to: 228 },
+    event: WINTER_EVENT,
+    place: WINTER.place,
+    date: wDate,
+    wake: G.clockText(WINTER.wake),
+    sunrise: G.clockText(WINTER.sunrise),
+    opens: G.clockText(WINTER.windowStart),
+    now: G.clockText(WINTER.now),
+    sentence: G.S("today.sentence." + WINTER.sentenceKey, { until: G.dur(WINTER.wait) }),
+    phoneLabel: `ARC at ${G.clockText(WINTER.now)} on ${wDate} in ${WINTER.place}, before sunrise`,
+  },
+  cutoff: {
+    label: G.S("today.cutoffLabel"),
+    question: G.S("onboarding.sensitivity.q"),
+    sensitivity: ["high", "normal", "low"].map(sens),
+    drinks: DRINKS.map((id) => ({ id, name: G.S(`caffeineSheet.drinks.${id}`), mg: engine.caffeine.CAFFEINE_SOURCES[id].mg })),
+    defaultDrink: "drip_coffee",
+    halfLife: engine.caffeine.CAFFEINE_HALF_LIFE,
+    targetMg: engine.cutoff.TARGET_AT_BED_MG,
+  },
+  ask: { T: ASK_T, action: ASK_ACTION, now: ASK_NOW, fg: askFg },
+  chrono: {
+    sub: capText(frameById["06-your-chronotype"].sub),
+    sharpestLabel: G.S("onboarding.identity.sharpest"),
+    types: CHRONOS.map((t) => {
+      const P = tokens.chronotype[t];
+      const [from, to] = SHARPEST[t];
+      return {
+        id: t,
+        name: G.S(`onboarding.identity.types.${t}.name`),
+        tagline: G.S(`onboarding.identity.types.${t}.tagline`),
+        blurb: G.S(`onboarding.identity.types.${t}.blurb`),
+        accent: P.accent,
+        stops: [P.stops[0], P.stops[1], P.stops[2]],
+        upAt: G.clockText(TYPE_WAKE[t]),
+        sharpest: `${hour(from)}–${hour(to)}`,
+      };
+    }),
+  },
+};
+if (G.MISSES.length) fail("missing strings: " + [...new Set(G.MISSES)].join(", "));
+if (JSON.stringify(DATA).match(/‹[\w.]+›/)) fail("a string rendered a missing-string marker");
+
+/* ── the class check ─────────────────────────────────────────────────────── */
+
+/*
+ * The page's classes and the app screens' classes share one document.
+ *
+ * The first build named the day's scenes `.moment`, which the screens use for
+ * the full-screen moment sheet (`position:absolute; inset:0`), and all five
+ * scenes landed on top of the hero. So: every class the page's components use
+ * must be styled by app/landing.css or by the screens, and no class styled in
+ * app/landing.css may be one the screens style. `.phone`, `.screen` and `.pop`
+ * are restyled on purpose, scoped under `.device`.
+ */
+const classSet = (css) => new Set(
+  [...css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/url\([^)]*\)/g, "").matchAll(/\.([a-zA-Z][\w-]*)/g)].map((m) => m[1]),
+);
+const pageCssFile = path.join(SITE, "app", "landing.css");
+const ours = classSet(fs.readFileSync(pageCssFile, "utf8"));
+const theirs = classSet(PHONE_CSS);
+const RESTYLED = new Set(["phone", "screen", "pop"]);
+const clash = [...ours].filter((c) => theirs.has(c) && !RESTYLED.has(c));
+if (clash.length) fail("app/landing.css styles classes the app screens style too: " + clash.join(", "));
+/* Class names in the components: the string parts of every className="…" and className={…}. */
+const used = new Map();
+for (const f of fs.readdirSync(LANDING).filter((f) => f.endsWith(".tsx"))) {
+  const src = fs.readFileSync(path.join(LANDING, f), "utf8");
+  for (const m of src.matchAll(/className=(?:"([^"]*)"|\{)/g)) {
+    let expr = m[1];
+    if (expr === undefined) {
+      let depth = 1, i = m.index + m[0].length;
+      for (; i < src.length && depth; i++) depth += src[i] === "{" ? 1 : src[i] === "}" ? -1 : 0;
+      const e = src.slice(m.index + m[0].length, i - 1);
+      expr = [...e.matchAll(/"([^"]*)"|'([^']*)'/g), ...e.matchAll(/`([^`]*)`/g)]
+        .map((x) => (x[1] ?? x[2] ?? "").replace(/\$\{[^}]*\}/g, " ")).join(" ");
+    }
+    for (const c of expr.split(/\s+/)) if (/^[a-z][\w-]*$/.test(c)) used.set(c, f);
+  }
+}
+const unstyled = [...used].filter(([c]) => !ours.has(c) && !theirs.has(c)).map(([c, f]) => `${c} (${f})`);
+if (unstyled.length) fail("the page uses classes nothing styles: " + unstyled.join(", "));
+
+/* ── write ───────────────────────────────────────────────────────────────── */
 
 async function main() {
-  const ICON = await dataUri(path.join(ROOT, "assets/images/icon-dark.png"), 128);
-  const GRAIN = await dataUri(path.join(ROOT, "assets/grain.png"), 128, "png");
-
-  /* The redesigned screens draw everything inline; an image path left in one is a screen the page cannot show. */
-  const withAssets = (html) => {
-    if (/src="assets\//.test(html)) fail("a screen refers to an image under assets/, which the page does not ship");
-    return html;
-  };
-
-  /*
-   * The device (frame, screen, island, status bar), the pop-out container, and
-   * the redesigned screens' own section. The 2.0.2 screens' CSS between them
-   * is for the reels and is left out. The Ionicons face is dropped: the icons
-   * are inline SVG here (see ART.ion above).
-   */
-  const llAt = genStyle.lastIndexOf("/*", genStyle.indexOf("2.0.3 — the redesigned screens"));
-  if (llAt < 0) fail("generator CSS: cannot find the 2.0.3 screens section");
-  const PHONE_CSS = (cssBetween("/* ── device ──", "/* ── app UI") +
-    ".pop{position:absolute;z-index:5;container-type:inline-size;--pt:345;}\n" + genStyle.slice(llAt))
-    .replace(/@font-face\{\s*font-family:"Ionicons";[^}]*\}/, "")
-    .replace(/url\("\.\.\/\.\.\/assets\/grain\.png"\)/g, `url("${GRAIN}")`);
-  if (/\.\.\/\.\.\//.test(PHONE_CSS)) fail("generator CSS: a relative url() is left in the phone CSS");
-
-  /* ── markup ── */
-
-  const phone = (screen) => `<div class="phone">${withAssets(screen)}</div>`;
-
-  /*
-   * A frame's pop-out and 3D object, moved from frame coordinates to the phone's.
-   * In a frame the phone is 76cqw wide and its left edge sits at 12 + dx; the
-   * same offsets as a share of the phone keep each piece where the store shows it.
-   */
-  const rel = (f, x) => ((x - (12 + f.phone.dx)) / 76) * 100;
-  const pct = (n) => n.toFixed(1) + "%";
-
-  /*
-   * One page holds several copies of a screen (the hero has every phase's), and
-   * a screen's SVG gradients are found by id. Suffixing the ids per copy keeps
-   * each `url(#…)` pointing at its own gradient, not one in a hidden copy.
-   */
-  const ownIds = (html, tag) => {
-    const ids = [...html.matchAll(/\sid="([\w-]+)"/g)].map((x) => x[1]);
-    return ids.reduce((h, id) => h
-      .replace(new RegExp(`(\\sid=")${id}(")`, "g"), `$1${id}-${tag}$2`)
-      .replace(new RegExp(`url\\(#${id}\\)`, "g"), `url(#${id}-${tag})`), html);
-  };
-
-  function device(m, { decor = true, tag = "" } = {}) {
-    const f = m.frame;
-    const p = f.pops[0];
-    /*
-     * A pop-out with an anchor is centred on that element of its phone by the
-     * store's fit pass; the page script does the same once the phone has laid
-     * out, so `top` here is only where it starts.
-     */
-    const anchor = p && p.anchor ? ` data-anchor="${esc(p.anchor)}" data-nudge="${p.nudge || 0}"` : "";
-    const pop = decor && p
-      ? `<div class="pop"${anchor} style="left:${pct(rel(f, p.x))};top:${pct(p.y * 100)};width:${pct(Math.min(108, (p.w / 76) * 100))};--rot:${p.rot}deg">${withAssets(m.pop)}</div>`
-      : "";
-    const crop = f.file === "05-home-screen" ? " is-cropped" : "";
-    const html = `<div class="device${crop}" style="--tilt:${f.phone.rot}deg">${phone(m.screen)}${pop}</div>`;
-    return tag ? ownIds(html, tag) : html;
-  }
-
-  const capHtml = (cap) => cap.replace(/<br>/g, " ").replace(/<\/?em>/g, "");
-
-  /*
-   * The day is one story: the steps scroll on the left while one phone stays
-   * pinned on the right and changes screen with them (the page script picks
-   * the step in the middle of the screen). Steps and phones share one grid so
-   * that on a phone each screen simply follows its step: --rd is a step's row
-   * on a desktop, --rm its row when everything is one column. data-zen/hor are
-   * the moment's sky, which the section's background blends between.
-   */
-  const story = (withPhones) => {
-    const items = MOMENTS.map((m, i) => {
-      const sky = G.SKY[i];
-      if (!sky || !LINE[m.id]) fail(`${m.id}: no sky or no line for the story`);
-      const more = MORE[m.id]
-        ? `<a class="more" href="${MORE[m.id].href}">${MORE[m.id].text} <span aria-hidden="true">↓</span></a>`
-        : "";
-      const step = `
-      <article class="step${i === 0 ? " is-on" : ""}" data-i="${i}" data-zen="${sky.zen}" data-hor="${sky.hor}" style="--rd:${i + 1};--rm:${2 * i + 1}">
-        <p class="step-when"><time>${esc(m.time)}</time><span>${esc(m.label)}</span></p>
-        <h3>${capHtml(m.frame.cap)}</h3>
-        <p class="step-line">${esc(LINE[m.id])}</p>
-        ${more}
-      </article>`;
-      const phone = `
-      <figure class="story-phone${i === 0 ? " is-on" : ""}" data-i="${i}" style="--rm:${2 * i + 2}" role="img" aria-label="${esc(`ARC at ${m.time}: ${m.label}`)}">${withPhones ? device(m, { tag: m.id.slice(0, 2) }) : ""}</figure>`;
-      return step + phone;
-    }).join("");
-    return `<div class="wrap story" style="--rows:${MOMENTS.length}">${items}\n  </div>`;
-  };
-  const DAY_HTML = story(true);
-  /* The same story with the phones left out — the page's own markup, for the class check. */
-  const DAY_OUTER = story(false);
-
-  /*
-   * The hero holds every phase's phone and caption, and CSS shows the one for the
-   * root's `data-phase`. The site's layout sets that before first paint from the
-   * visitor's clock, so the right phone is the first one drawn: nothing swaps.
-   */
-  const STORE_MOMENTS = MOMENTS.filter((m) => m.id !== "06-your-day");
-  /* Today itself at each phase, whatever the day's story shows for that moment: the hero's claim is that this screen follows your hour. */
-  const HERO_FACTS = { rise: DAYFACTS.rise, peak: DAYFACTS.peak, dip: DAYFACTS.dip, evening: DAYFACTS.evening, windDown: DAYFACTS.wind };
-  const HERO_SLOTS = [
-    ...Object.entries(HERO_FACTS).map(([phase, F]) => {
-      if (F.phase !== phase) fail(`day.js: the ${phase} moment is in ${F.phase}`);
-      return { phase, screen: G.llToday(F), cap: `${G.S("today.phaseLabel." + phase)} · ${G.clockText(F.now)}` };
-    }),
-    { phase: "night", screen: IDENTITY, cap: G.S("today.phaseLabel.night") },
-  ];
-  const HERO_PHONE = `<div class="device" style="--tilt:-3deg">` +
-    HERO_SLOTS.map((s) => ownIds(`<div class="phone hero-phone-slot" data-hero-phase="${s.phase}">${withAssets(s.screen)}</div>`, "hero-" + s.phase)).join("\n") +
-    `</div>`;
-  const HERO_CAPS = HERO_SLOTS.map((s) => `<span class="hero-cap-slot" data-hero-phase="${s.phase}">${esc(s.cap)}</span>`).join("");
-  const CHRONO_PHONE = ownIds(`<div class="device" data-moment="night" style="--tilt:3deg">${phone(IDENTITY)}</div>`, "chrono");
-
-  /* ── the film and the closing band: the store's app preview and header, cut for the web ── */
-
-  /*
-   * `app-preview.js --web` and `creative-motion.js --web` write these from the
-   * same frames as the App Store's files (see scripts/landing/README.md). The film's
-   * chapters are its title cards, timed by the renderer.
-   */
-  for (const f of ["arc-day.mp4", "arc-day.webp", "arc-day.json", "arc-header.mp4", "arc-header.webp"]) {
-    if (!fs.existsSync(path.join(MEDIA, f))) {
-      fail(`scripts/landing/dist/media/${f} is missing. In the app repo run\n` +
-        `    node appstore/generator/app-preview.js --web="${MEDIA}"\n` +
-        `    node appstore/generator/creative-motion.js --web="${MEDIA}"`);
-    }
-  }
-  const FILM = JSON.parse(fs.readFileSync(path.join(MEDIA, "arc-day.json"), "utf8"));
-  if (FILM.chapters.length !== STORE_MOMENTS.length + 1) fail(`arc-day.json: ${FILM.chapters.length} chapters, expected one per store frame`);
-  const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
-  const FILM_CHAPTERS = FILM.chapters.map((c, i) => {
-    const end = i + 1 < FILM.chapters.length ? FILM.chapters[i + 1].start : FILM.duration;
-    return `<li><button class="chapter" type="button" data-start="${c.start}" data-end="${end}">` +
-      `<span class="chapter-at">${mmss(c.start)}</span><span class="chapter-title">${esc(c.title)}</span>` +
-      `<span class="chapter-bar" aria-hidden="true"><span></span></span></button></li>`;
-  }).join("");
-  const FILM_LABEL = "ARC's app preview: one day with the app, in " + Math.round(FILM.duration) + " seconds";
-  const FILM_PHONE = `<div class="device film-device" style="--tilt:0deg"><div class="phone">` +
-    `<video class="film-video" muted playsinline preload="none" width="${FILM.width}" height="${FILM.height}" poster="{{MEDIA}}/arc-day.webp" aria-label="${esc(FILM_LABEL)}">` +
-    `<source src="{{MEDIA}}/arc-day.mp4" type="video/mp4"></video></div></div>`;
-  const MEDIA_FILES = ["arc-day.mp4", "arc-day.webp", "arc-header.mp4", "arc-header.webp"];
-
-  /* ── Ask ARC: the sheet over Today at 7:40, answered by the app's own logic (src/ask.js) ── */
-
-  const ASK_SRC = fs.readFileSync(path.join(__dirname, "src", "ask.js"), "utf8");
-  const ASK_ACTION = DAYFACTS.rise.action;
-  const flat = (o, pre = "", out = {}) => {
-    for (const [k, v] of Object.entries(o)) {
-      if (typeof v === "string") out[pre + k] = v;
-      else if (v && typeof v === "object") flat(v, pre + k + ".", out);
-    }
-    return out;
-  };
-  const ALL = flat(STRINGS);
-  const ASK_T = Object.fromEntries(Object.entries(ALL).filter(([k]) =>
-    k.startsWith("today.ask.") || k.startsWith("duration.") ||
-    k === `today.why.${ASK_ACTION}` || k === `today.action.${ASK_ACTION}.title`));
-  const makeAsk = vm.runInNewContext(ASK_SRC + "\n;makeAsk");
-  const ASK = makeAsk(engine, ASK_T, G.clockText);
-  const ASK_NOW = DAYFACTS.rise.now;
-  const askInput = { bed: "23:00", sens: "normal", dose: 95, now: new Date(2025, 9, 14, Math.floor(ASK_NOW / 60), ASK_NOW % 60), action: ASK_ACTION };
-  const askFirst = ASK.answer("how", askInput);
-  if (!askFirst[0].includes(G.clockText(DAYFACTS.rise.cutMin))) {
-    fail("Ask ARC's first answer no longer gives the cutoff the Today behind it shows");
-  }
-  const ASK_PHONE = ownIds(`<div class="device ask-device" style="--tilt:-2deg">${phone(G.llAsk(DAYFACTS.rise, {
-    turns: [{ q: ASK.question("how", askInput), a: askFirst }],
-    next: ASK.offered(["how"]).map((id) => ASK.question(id, askInput)),
-  }))}</div>`, "ask");
-
-  /* ── winter ── */
-
-  /*
-   * The In-App Event this section leads with, as submitted in App Store Connect.
-   * Its line goes after `until`; the section itself shows in the dark-morning
-   * months, `season`, wherever the page is read.
-   */
-  const WINTER_EVENT = { name: "Winter Light Window", from: "21 Dec", to: "21 Jan", until: "2027-01-21" };
-  const WINTER_SEASON = "11-01..02-28";
-  const [wy, wm, wd] = WINTER.date;
-  const wDate = new Date(wy, wm - 1, wd).toLocaleDateString("en-GB", { day: "numeric", month: "long" });
-  if (WINTER.hero.at !== WINTER.windowStart || WINTER.hero.reason !== "sunrise") {
-    fail("winter: the light ask no longer sits at sunrise; the section's facts would be wrong");
-  }
-  const WINTER_PHONE = device(WINTER_MOMENT, { tag: "winter" });
-  const WINTER_KICKER =
-    `<span data-until="${WINTER_EVENT.until}">${esc(WINTER_EVENT.name)} · ${esc(WINTER_EVENT.from)} – ${esc(WINTER_EVENT.to)}</span>` +
-    `<span data-after="${WINTER_EVENT.until}" hidden>Dark mornings</span>`;
-
-  /* "9 AM", or "9:30 AM" off the hour: the reveal's way of writing its hours. */
-  const hour = (min) => {
-    const m = ((min % 1440) + 1440) % 1440, hh = Math.floor(m / 60), mm = m % 60;
-    return `${hh % 12 || 12}${mm ? ":" + String(mm).padStart(2, "0") : ""} ${hh < 12 ? "AM" : "PM"}`;
-  };
-  const clockOf = (min) => G.clockText(min);
-  const RULE = {
-    lion: `Usually up by ${clockOf(byWake[0].max)}`,
-    bear: `Usually up between ${clockOf(byWake[0].max)} and ${clockOf(byWake[1].max)}`,
-    wolf: `Usually up after ${clockOf(byWake[1].max)}`,
-    dolphin: "Sleeps lightly, whatever time they wake",
-  };
-  /* The typical wake each card's hours are for must sit inside that type's rule. */
-  if (!(TYPE_WAKE.lion <= byWake[0].max && TYPE_WAKE.bear > byWake[0].max && TYPE_WAKE.bear <= byWake[1].max && TYPE_WAKE.wolf > byWake[1].max)) {
-    fail("a card's typical wake time no longer fits its type's rule in steps.tsx");
-  }
-  const CHRONO_HTML = ["lion", "bear", "wolf", "dolphin"].map((t) => {
-    const P = tokens.chronotype[t];
-    const [from, to] = SHARPEST[t];
-    const name = G.S(`onboarding.identity.types.${t}.name`);
-    return `
-      <article class="chrono" style="--c-acc:${P.accent};--c-0:${P.stops[0]};--c-1:${P.stops[1]};--c-2:${P.stops[2]}">
-        <div class="chrono-top">
-          <div class="chrono-ani" aria-hidden="true">${ART.animal[t].awake || fail(`ART has no ${t}`)}</div>
-          <div><h3>${esc(name)}</h3><p class="chrono-tag">${esc(G.S(`onboarding.identity.types.${t}.tagline`))}</p></div>
-        </div>
-        <dl>
-          <div><dt>Up at</dt><dd>${clockOf(TYPE_WAKE[t])}</dd></div>
-          <div><dt>${esc(G.S("onboarding.identity.sharpest"))}</dt><dd>${hour(from)}–${hour(to)}</dd></div>
-        </dl>
-        <p class="chrono-blurb">${esc(G.S(`onboarding.identity.types.${t}.blurb`))}</p>
-        <a href="${SITE}/chronotype/${t}">The ${esc(name)} schedule <span aria-hidden="true">→</span></a>
-      </article>`;
-  }).join("");
-
-  const DRINKS = ["espresso", "drip_coffee", "double_espresso", "cold_brew", "matcha", "black_tea", "energy_drink"];
-
-  const PAGE = {
-    sky: G.SKY,
-    moments: [
-      ...STORE_MOMENTS.map((m) => ({ phase: m.phase, label: m.label, time: m.time })),
-      { phase: "night", label: G.S("today.phaseLabel.night"), time: "" },
-    ],
-    accents: Object.fromEntries(Object.entries(G.PHASE).map(([k, v]) => [k, v.accent])),
-    drinks: DRINKS.map((id) => ({
-      id,
-      name: G.S(`caffeineSheet.drinks.${id}`),
-      mg: engine.caffeine.CAFFEINE_SOURCES[id].mg,
-    })),
-    halfLife: engine.caffeine.CAFFEINE_HALF_LIFE,
-    ask: { T: ASK_T, action: ASK_ACTION, now: ASK_NOW },
-    targetMg: engine.cutoff.TARGET_AT_BED_MG,
-  };
-  if (G.MISSES.length) fail("missing strings: " + [...new Set(G.MISSES)].join(", "));
-
-  /* The calculator's first answer, so the page is right before any script runs. */
-  const DEFAULT_DRINK = PAGE.drinks.find((d) => d.id === "drip_coffee");
-  const DRINKS_HTML = PAGE.drinks
-    .map((d) => `<option value="${d.id}"${d === DEFAULT_DRINK ? " selected" : ""}>${esc(d.name)} · ${d.mg} mg</option>`)
-    .join("");
-  const [cutTime, cutSuffix] = G.clockText(probe.minutes).split(" ");
-
-  /* ── fill the template ── */
-
-  // The file's own header describes the placeholder syntax; it is not page.
-  const raw = fs.readFileSync(path.join(__dirname, "src", "page.html"), "utf8");
-  const template = raw.slice(raw.indexOf("<!--HEAD-->"));
-
-  /*
-   * The page's classes and the app screens' classes share one stylesheet.
-   *
-   * The first build named the day's scenes `.moment`, which the screens use for
-   * the full-screen moment sheet — `position:absolute; inset:0` — and all five
-   * scenes landed on top of the hero. So: every class the page's own markup uses
-   * must be styled by the page, and none of them may be one the screens style.
-   * `.phone`, `.screen` and `.pop` are restyled on purpose, scoped under `.device`.
-   */
-  const classSet = (css) => new Set([...css.matchAll(/\.([a-z][\w-]*)/g)].map((m) => m[1]));
-  const pageCss = template.slice(template.indexOf("<style>"), template.indexOf("{{PHONE_CSS}}"));
-  const ours = classSet(pageCss);
-  const theirs = classSet(PHONE_CSS);
-  const RESTYLED = new Set(["phone", "screen", "pop"]);
-  const clash = [...ours].filter((c) => theirs.has(c) && !RESTYLED.has(c));
-  const markup = template.replace(/<style>[\s\S]*?<\/style>/, "") + DAY_OUTER + CHRONO_HTML +
-    FILM_CHAPTERS + WINTER_KICKER + HERO_CAPS + `<div class="hero-phone-slot">`;
-  const used = new Set(
-    [...markup.matchAll(/class="([^"]+)"/g)].flatMap((m) => m[1].split(/\s+/)).filter(Boolean),
-  );
-  const unstyled = [...used].filter((c) => !ours.has(c));
-  if (clash.length) fail("page classes also styled by the app screens: " + clash.join(", "));
-  if (unstyled.length) fail("page markup uses classes the page never styles: " + unstyled.join(", "));
-  const fills = {
-    PHONE_CSS,
-    ENGINE,
-    /* The Ask strings hold i18next's {{tokens}}; escaped, so they are not taken for the page's placeholders. */
-    PAGE_DATA: JSON.stringify(PAGE).replace(/\{\{/g, "\\u007b\\u007b"),
-    ASK_JS: ASK_SRC.trim(),
-    FILM_SECS: String(Math.round(FILM.duration)),
-    ICON,
-    GRAIN,
-    CHRONO_SUB: esc(frameById["06-your-chronotype"].sub),
-    CUT_TIME: cutTime,
-    CUT_SUFFIX: cutSuffix || "",
-    CUT_LINE: esc(
-      `A ${DEFAULT_DRINK.name.toLowerCase()} (${DEFAULT_DRINK.mg} mg) then leaves ` +
-        `${engine.cutoff.TARGET_AT_BED_MG} mg or less in you at bedtime, ${G.clockText(23 * 60)}.`,
-    ),
-    SITE,
-    APP_STORE_URL,
-    APP_STORE_ID,
-    PRICE_WEEKLY: money(PRICES.weekly),
-    PRICE_ANNUAL: money(PRICES.annual),
-    PRICE_ANNUAL_WEEK: money(PRICES.annual / 52),
-    SAVE_PCT: String(savePct),
-    TARGET_MG: String(engine.cutoff.TARGET_AT_BED_MG),
-    ORIGIN,
-    WINTER_SEASON,
-    W_PLACE: esc(WINTER.place),
-    W_DATE: esc(wDate),
-    W_WAKE: G.clockText(WINTER.wake),
-    W_SUNRISE: G.clockText(WINTER.sunrise),
-    W_OPENS: G.clockText(WINTER.windowStart),
-    W_NOW: G.clockText(WINTER.now),
-    W_SENTENCE: esc(G.S("today.sentence." + WINTER.sentenceKey, { until: G.dur(WINTER.wait) })),
-    W_PHONE_LABEL: esc(`ARC at ${G.clockText(WINTER.now)} on ${wDate} in ${WINTER.place}, before sunrise`),
-  };
-  /* Functions, not strings, as replacements: generated markup may hold a "$". */
-  let page = template
-    .replace(/<!--@HERO_PHONE-->/, () => HERO_PHONE)
-    .replace(/<!--@HERO_CAPS-->/, () => HERO_CAPS)
-    .replace(/<!--@FILM_PHONE-->/, () => FILM_PHONE)
-    .replace(/<!--@FILM_CHAPTERS-->/, () => FILM_CHAPTERS)
-    .replace(/<!--@ASK_PHONE-->/, () => ASK_PHONE)
-    .replace(/<!--@WINTER_PHONE-->/, () => WINTER_PHONE)
-    .replace(/<!--@WINTER_KICKER-->/, () => WINTER_KICKER)
-    .replace(/<!--@DAY-->/, () => DAY_HTML)
-    .replace(/<!--@CHRONO_PHONE-->/, () => CHRONO_PHONE)
-    .replace(/<!--@CHRONO-->/, () => CHRONO_HTML)
-    .replace(/<!--@DRINKS-->/, () => DRINKS_HTML)
-    .replace(/\{\{S:([\w.]+)\}\}/g, (m, key) => esc(G.S(key)))
-    .replace(/\{\{(\w+)\}\}/g, (m, k) => (k in fills ? fills[k] : m));
-
-  if (G.MISSES.length) fail("missing strings: " + [...new Set(G.MISSES)].join(", "));
-  /* {{MEDIA}} is filled per output below: relative in dist/, from the site root on the site. */
-  const left = page.replace(/\{\{MEDIA\}\}/g, "").match(/\{\{\w[\w:.]*\}\}|<!--@\w+-->/g);
-  if (left) fail("unfilled placeholders: " + [...new Set(left)].join(", "));
-  if (/‹[\w.]+›/.test(page)) fail("a screen rendered a missing-string marker");
-
-  /*
-   * Two outputs from one page. `index.html` is the document arcapp.sbs serves.
-   * `preview.html` is the same page without the document shell or the head
-   * meta, for hosts that supply their own shell.
-   */
-  const pick = (name) => {
-    const m = page.match(new RegExp(`<!--${name}-->([\\s\\S]*?)<!--/${name}-->`));
-    if (!m) fail(`page.html: no <!--${name}--> section`);
-    return m[1].trim();
-  };
-  const head = pick("HEAD"), top = pick("TOP"), body = pick("BODY"), preview = pick("PREVIEW");
-
-  /*
-   * The body is the page's markup, then its one script. On the site they become
-   * separate modules (the markup is rendered, the script runs on mount), and
-   * the markup sits inside `.landing-page`, which carries the page's ground,
-   * colour and type — so the preview wraps it the same way.
-   */
-  const scriptAt = body.lastIndexOf("<script>");
-  if (scriptAt < 0 || !body.trimEnd().endsWith("</script>")) fail("page.html: the body must end with its script");
-  const markupHtml = body.slice(0, scriptAt).trim();
-  const scriptJs = body.slice(scriptAt + "<script>".length, body.trimEnd().length - "</script>".length).trim();
-  const media = (html, base) => html.replace(/\{\{MEDIA\}\}/g, base);
-  const pageBody = (base) => `<div class="landing-page">\n${media(markupHtml, base)}\n</div>\n<script>\n${scriptJs}\n</script>`;
-
-  fs.mkdirSync(OUT, { recursive: true });
-  const indexHtml =
-    `<!doctype html>\n<html lang="${LANG}">\n<head>\n<meta charset="utf-8">\n` +
-    `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n` +
-    `${head}\n${top.replace("<!--PREVIEW_META-->", "")}\n</head>\n<body style="margin:0">\n${pageBody("media")}\n</body>\n</html>\n`;
-  fs.writeFileSync(path.join(OUT, "index.html"), indexHtml);
-  fs.writeFileSync(path.join(OUT, "preview.html"), `${top.replace("<!--PREVIEW_META-->", preview)}\n${pageBody("media")}\n`);
-
-  const style = (top.match(/<style>([\s\S]*?)<\/style>/) || [])[1];
-  if (!style) fail("page.html: no <style> in the TOP section");
-  const SITE_FILES = {
-    html: markupHtml, css: style.trim(), js: scriptJs, media: (html) => media(html, "/media"),
-    files: MEDIA_FILES,
-  };
-
-  /* Icons the head refers to. */
-  const icon = path.join(ROOT, "assets/images/icon-dark.png");
-  await sharp(icon).resize(180, 180).png().toFile(path.join(OUT, "apple-touch-icon.png"));
-  await sharp(icon).resize(32, 32).png().toFile(path.join(OUT, "favicon-32.png"));
-  await sharp(icon).resize(512, 512).png().toFile(path.join(OUT, "icon-512.png"));
-
-  const kb = (f) => (fs.statSync(path.join(OUT, f)).size / 1024).toFixed(0) + " KB";
-  console.log(`\n  scripts/landing/dist/index.html    ${kb("index.html")}`);
-  console.log(`  scripts/landing/dist/preview.html  ${kb("preview.html")}`);
-  console.log(`  ${MOMENTS.length} moments and the winter morning, all status-bar times match the page`);
-  console.log(`  the film (${FILM.duration.toFixed(1)}s, ${FILM.chapters.length} chapters) and the closing band from scripts/landing/dist/media\n`);
-
-  await shoot(CHECK);
-  if (SITE_REPO) writeSite(SITE_REPO, SITE_FILES);
-}
-
-/*
- * The Next.js site renders the page as three modules: the markup, its
- * stylesheet, and the script it runs on mount. They are written here, whole,
- * every build — the site keeps no hand edits to them, so a change to the page
- * is a change to scripts/landing/src/page.html.
- *
- * What the site adds around them stays the site's: metadata and JSON-LD in
- * app/page.tsx, the App Store links and QR modal in LandingInteractive.tsx, and
- * the pre-paint script in app/layout.tsx that sets the sky and `data-phase`
- * before the first frame.
- */
-function writeSite(repo, F) {
-  const root = path.resolve(repo);
-  const need = ["app/page.tsx", "components/landing/LandingInteractive.tsx", "app/layout.tsx"];
-  for (const f of need) if (!fs.existsSync(path.join(root, f))) fail(`${root} has no ${f}; is scripts/landing still inside the website repo?`);
-  const layout = fs.readFileSync(path.join(root, "app/layout.tsx"), "utf8");
-  if (!/setAttribute\("data-phase"/.test(layout)) fail("app/layout.tsx no longer sets data-phase before paint; the hero would show no phone");
-
-  const banner = (c) => `${c} Generated by scripts/landing/build.js (from scripts/landing/src/page.html and the app repo). Do not edit: npm run landing. */`;
+  const banner = "Generated by scripts/landing/build.js from the app repo. Do not edit: npm run landing.";
   const write = (rel, text) => {
-    fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
-    fs.writeFileSync(path.join(root, rel), text);
+    const file = path.join(SITE, rel);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, text);
     console.log(`  → ${rel}  ${(Buffer.byteLength(text) / 1024).toFixed(0)} KB`);
   };
+  console.log("");
 
-  write("components/landing/landing-html.ts",
-    `${banner("/*")}\nexport const LANDING_HTML = ${JSON.stringify(F.media(F.html))};\n`);
-  write("app/landing.css", `${banner("/*")}\n${F.css}\n`);
+  write("components/landing/generated/data.ts",
+    `/* ${banner} */\nimport type { LandingData } from "../types";\n\n` +
+    `export const DATA: LandingData = ${JSON.stringify(DATA, null, 2)};\n`);
 
-  /* The page's script is one IIFE; on the site it is a function the client component calls. */
-  const m = F.js.match(/^\(function \(\) \{\s*"use strict";([\s\S]*)\}\)\(\);?$/);
-  if (!m) fail("page.html: the script must be one `(function () { \"use strict\"; … })();`");
-  /* eslint-disable comes first: it only covers what follows it, @ts-nocheck included. */
-  write("components/landing/landing-engine.ts",
-    `/* eslint-disable */\n// @ts-nocheck\n${banner("/*")}\n\n` +
-    `export function initLanding() {\n  if (typeof window === "undefined" || typeof document === "undefined") return;\n` +
-    `  try {\n  "use strict";${m[1]}\n  } catch (err) {\n    console.warn("Landing interactivity initialization error:", err);\n  }\n}\n`);
+  /* The trees are large and only ever read on the server; JSON.parse keeps tsc from inferring a type for each node. */
+  const screens = { HERO_PHONES, STORY_PHONES, WINTER_PHONE, CHRONO_SCREEN, ASK_SCREEN: ASK_TREE, ANIMALS };
+  const json = (v) => `JSON.parse(${JSON.stringify(JSON.stringify(v))})`;
+  write("components/landing/generated/screens.ts",
+    `/* ${banner}\n *\n * The App Store generator's screens as element trees for components/landing/AppScreen.tsx.\n */\n` +
+    `import type { Chronotype, MomentId, Phase, Phone, ScreenNode } from "../types";\n\n` +
+    `export const HERO_PHONES: { phase: Phase; screen: ScreenNode }[] = ${json(screens.HERO_PHONES)};\n` +
+    `export const STORY_PHONES: Record<MomentId, Phone> = ${json(screens.STORY_PHONES)};\n` +
+    `export const WINTER_PHONE: Phone = ${json(screens.WINTER_PHONE)};\n` +
+    `export const CHRONO_SCREEN: ScreenNode = ${json(screens.CHRONO_SCREEN)};\n` +
+    `export const ASK_SCREEN: ScreenNode = ${json(screens.ASK_SCREEN)};\n` +
+    `export const ANIMALS: Record<Chronotype, ScreenNode> = ${json(screens.ANIMALS)};\n`);
 
-  /* The film, the closing band, and the social card. */
-  const pub = path.join(root, "public");
-  fs.mkdirSync(path.join(pub, "media"), { recursive: true });
-  for (const f of F.files) fs.copyFileSync(path.join(MEDIA, f), path.join(pub, "media", f));
-  console.log(`  → public/media/  ${F.files.join(", ")}`);
-  fs.copyFileSync(path.join(OUT, "og.png"), path.join(pub, "og.png"));
-  console.log("  → public/og.png\n");
+  write("components/landing/generated/engine.ts",
+    `/* eslint-disable */\n// @ts-nocheck\n/* ${banner}\n *\n * The app's lib/cutoff.ts and lib/caffeine.ts, compiled, so the page's calculator gives the app's answer.\n */\n` +
+    `import type { Engine } from "../types";\n\nexport const ENGINE: Engine = ${ENGINE_SRC};\n`);
+
+  write("components/landing/generated/phone.css", `/* ${banner} The App Store generator's phone styles. */\n${PHONE_CSS}\n`);
+
+  /* The film, the closing band, the brand icon and the screens' grain. */
+  fs.mkdirSync(PUBLIC_MEDIA, { recursive: true });
+  const files = ["arc-day.mp4", "arc-day.webp", "arc-header.mp4", "arc-header.webp"];
+  for (const f of files) fs.copyFileSync(path.join(MEDIA, f), path.join(PUBLIC_MEDIA, f));
+  await sharp(path.join(ROOT, "assets/images/icon-dark.png")).resize(128, 128).webp({ quality: 84 }).toFile(path.join(PUBLIC_MEDIA, "arc-icon.webp"));
+  await sharp(path.join(ROOT, "assets/grain.png")).resize(128, 128, { fit: "inside" }).png({ compressionLevel: 9 }).toFile(path.join(PUBLIC_MEDIA, "grain.png"));
+  console.log(`  → public/media/  ${[...files, "arc-icon.webp", "grain.png"].join(", ")}`);
+
+  console.log(`\n  ${MOMENTS.length} moments and the winter morning, all status-bar times match the page`);
+  console.log(`  the film (${FILM.duration.toFixed(1)}s, ${FILM.chapters.length} chapters) and the closing band from scripts/landing/dist/media`);
+  console.log(`  ${used.size} classes in the components, all styled; none shared with the screens but phone, screen, pop\n`);
+
+  if (SHOOT_URL) await shoot(SHOOT_URL);
+  else console.log("  The social card (public/og.png) is unchanged; with the site running, npm run landing:shots redraws it.\n");
 }
 
 /*
- * The social card, from the page itself, and — with --check — full-page shots
- * at a desktop and a phone width.
+ * The social card, from the running site at 10:20 in the morning, and
+ * full-page shots at a desktop and a phone width for a look.
  */
-async function shoot(full) {
+async function shoot(base) {
   const puppeteer = appRequire("puppeteer");
-  const browser = await puppeteer.launch({
-    headless: "new",
-    args: ["--font-render-hinting=none", "--force-color-profile=srgb"],
-  });
+  const browser = await puppeteer.launch({ headless: "new", args: ["--font-render-hinting=none", "--force-color-profile=srgb"] });
+  const out = path.join(__dirname, "dist");
   try {
     const page = await browser.newPage();
-    const url = "file://" + path.join(OUT, "index.html").replace(/\\/g, "/");
-
+    const open = async (at) => {
+      await page.goto(`${base}/?at=${at}`, { waitUntil: "networkidle0", timeout: 120000 });
+      await page.addStyleTag({ content: "nextjs-portal{display:none!important}" });
+      await page.evaluate(() => document.fonts.ready);
+      await new Promise((r) => setTimeout(r, 1900));
+    };
     await page.setViewport({ width: 1200, height: 630, deviceScaleFactor: 1 });
-    await page.goto(url + "?at=10:20", { waitUntil: "networkidle0" });
-    await page.evaluate(() => document.fonts.ready);
-    await new Promise((r) => setTimeout(r, 1900));
-    await page.screenshot({ path: path.join(OUT, "og.png"), clip: { x: 0, y: 0, width: 1200, height: 630 } });
-
-    if (full) {
-      for (const [name, width, dsf] of [["desktop", 1440, 1], ["phone", 390, 2]]) {
-        await page.setViewport({ width, height: 900, deviceScaleFactor: dsf });
-        await page.goto(url + "?at=15:20", { waitUntil: "networkidle0" });
-        await page.evaluate(() => document.fonts.ready);
-        await new Promise((r) => setTimeout(r, 1600));
-        const overflow = await page.evaluate(
-          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        );
-        if (overflow > 0) console.log(`  ! ${name}: the page scrolls sideways by ${overflow}px`);
-        await page.screenshot({ path: path.join(OUT, `check-${name}.png`), fullPage: true });
-        console.log(`  scripts/landing/dist/check-${name}.png`);
-      }
+    await open("10:20");
+    await page.screenshot({ path: path.join(SITE, "public", "og.png"), clip: { x: 0, y: 0, width: 1200, height: 630 } });
+    console.log("  → public/og.png");
+    for (const [name, width, dsf] of [["desktop", 1440, 1], ["phone", 390, 2]]) {
+      await page.setViewport({ width, height: 900, deviceScaleFactor: dsf });
+      await open("15:20");
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      if (overflow > 0) console.log(`  ! ${name}: the page scrolls sideways by ${overflow}px`);
+      await page.screenshot({ path: path.join(out, `check-${name}.png`), fullPage: true });
+      console.log(`  scripts/landing/dist/check-${name}.png`);
     }
   } finally {
     await browser.close();

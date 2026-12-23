@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import "./landing.css";
-import { LANDING_HTML } from "@/components/landing/landing-html";
-import { LandingInteractive } from "@/components/landing/LandingInteractive";
+import "@/components/landing/generated/phone.css";
+import { Landing } from "@/components/landing/Landing";
 import { SectionViewTracker } from "@/components/SectionViewTracker";
 import {
   jsonLdApp,
@@ -29,7 +29,6 @@ export const metadata: Metadata = {
     "dolphin chronotype",
     "circadian rhythm tracker",
     "arc",
-    "living light",
   ],
   alternates: {
     canonical: "https://arccircadian.com",
@@ -94,11 +93,7 @@ export default function ArcPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdFaq) }}
       />
 
-      <div
-        className="landing-page"
-        dangerouslySetInnerHTML={{ __html: LANDING_HTML }}
-      />
-      <LandingInteractive />
+      <Landing />
       <SectionViewTracker />
     </>
   );

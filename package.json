@@ -16,7 +16,7 @@
     "verify:sitemaps": "node scripts/verify-sitemaps.mjs",
     "check:sentence": "node --experimental-strip-types --no-warnings scripts/check-sentence-api.mjs",
     "landing": "node scripts/landing/build.js",
-    "landing:check": "node scripts/landing/build.js --check"
+    "landing:shots": "node scripts/landing/build.js --shoot"
   },
   "dependencies": {
     "@types/qrcode": "^1.5.6",

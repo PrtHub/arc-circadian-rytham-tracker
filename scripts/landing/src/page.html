@@ -1,0 +1,1101 @@
+<!--
+  The arccircadian.com home page. `npm run landing` builds it into the site:
+  edit this file, never the generated landing-html.ts, landing.css or landing-engine.ts.
+
+  Placeholders: {{NAME}} is a build value, {{S:key}} is app copy from the locale
+  files, <!--@NAME--> is generated markup. Everything the app itself states comes
+  in through one of those; only the marketing copy is written here.
+
+  {{SITE}} prefixes the page's own links and is empty on the site, so they stay
+  relative; {{ORIGIN}} is the absolute address the head needs.
+-->
+<!--HEAD-->
+<meta name="description" content="ARC tells you why you feel tired right now, gives you the one thing worth doing about it, and shows you over the weeks whether it’s working. Circadian rhythm tracker for iPhone.">
+<link rel="canonical" href="{{ORIGIN}}/">
+<meta name="apple-itunes-app" content="app-id={{APP_STORE_ID}}">
+<meta name="theme-color" content="#070A18">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ARC">
+<meta property="og:url" content="{{ORIGIN}}/">
+<meta property="og:title" content="ARC – Circadian Rhythm Tracker">
+<meta property="og:description" content="You’re not lazy. You’re on the wrong clock. ARC plans your day around your chronotype, your coffee and the dip you actually have.">
+<meta property="og:image" content="{{ORIGIN}}/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@iPritamX">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"MobileApplication","name":"ARC – Circadian Rhythm Tracker","operatingSystem":"iOS","applicationCategory":"HealthApplication","url":"{{ORIGIN}}/","downloadUrl":"{{APP_STORE_URL}}","inLanguage":["en","de"],"publisher":{"@type":"Organization","name":"ARC","url":"{{ORIGIN}}/"}}
+</script>
+<!--/HEAD-->
+<!--PREVIEW--><meta name="claude:viewport-fit-sides" content="cover"><!--/PREVIEW-->
+<!--TOP-->
+<title>ARC – Circadian Rhythm Tracker</title>
+<!--PREVIEW_META-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&display=swap">
+<style>
+/* Layout: one day, top to bottom. The hero's sky is the visitor's own hour, the
+   story runs dawn to wind-down, and everything after it sits under the night. */
+:root{
+  --night:#070A18;          /* the app's night ground */
+  --night-2:#0E1430;
+  --cream:#FDF6EC;          /* rise fg — primary text */
+  --mist:#C3BACB;           /* secondary text, leaning to the dusk violet */
+  --gold:#FFD9A0;           /* the one phrase in gold, as on every store frame */
+  --moon:#C9CFFF;
+  --line:rgba(253,246,236,.14);
+  --glass:rgba(255,255,255,.055);
+  --glass-edge:rgba(255,255,255,.13);
+  --display:var(--font-instrument-serif,"Instrument Serif"),"Instrument Serif","Iowan Old Style",Georgia,serif;
+  --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  --gutter-l:max(clamp(16px,4vw,40px),env(safe-area-inset-left,0px));
+  --gutter-r:max(clamp(16px,4vw,40px),env(safe-area-inset-right,0px));
+
+  /* The phones are the store generator's, measured in iPhone points. */
+  --serif:var(--display);
+  --sans:var(--ui);
+  --pt:393;--dev-ar:393/852;--top-pt:70;--corner-pt:55;--island:block;
+  --status-h-pt:62;--status-fs-pt:16;--status-x-pt:36;--grain-pt:42.67;
+
+  color-scheme:dark;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:72px}
+.landing-page {
+  background: var(--night);
+  color: var(--cream);
+  font-family: var(--ui);
+  font-size: 17px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+  min-height: 100vh;
+  position: relative;
+  z-index: 1;
+}
+img{max-width:100%}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
+
+.wrap{max-width:1200px;margin-inline:auto;padding-left:var(--gutter-l);padding-right:var(--gutter-r)}
+
+/* Section labels are sentence case, like the app's own: no spaced capitals anywhere on the page. */
+/* letter-spacing, text-transform and the dot's shadow are reset because the site's global stylesheet draws kickers as spaced capitals with a glowing dot */
+.kicker{display:flex;align-items:center;gap:10px;margin:0 0 18px;font-size:15px;font-weight:600;line-height:1.3;letter-spacing:normal;text-transform:none;color:var(--mist)}
+.landing-page h1, .landing-page h2, .scene h3, .chrono h3, .ask-copy h3 {font-family:var(--display);font-weight:400;text-wrap:balance}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.landing-page h1 em, .landing-page h2 em, .landing-page h3 em {font-style:normal}
+.landing-page h2 { font-size: clamp(38px, 5.2vw, 72px); line-height: 1; letter-spacing: -0.022em; margin: 0; }
+.landing-page h2 em { color: var(--gold); }
+.sec-head{max-width:760px}
+.sec-head > p:not(.kicker){color:var(--mist);font-size:18px;margin:20px 0 0;max-width:36em}
+
+/* ── header ── */
+.top{position:sticky;top:0;z-index:50;
+  background:rgba(7,10,24,.85);-webkit-backdrop-filter:saturate(1.4) blur(16px);backdrop-filter:saturate(1.4) blur(16px);
+  border-bottom:1px solid rgba(253,246,236,.08);
+  -webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0);
+  -webkit-backface-visibility:hidden;backface-visibility:hidden}
+.top .wrap{display:flex;align-items:center;gap:28px;height:64px}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;
+  font-family:var(--display);font-size:27px;letter-spacing:.02em;line-height:1}
+.brand img{width:30px;height:30px;border-radius:8px;display:block}
+.nav{display:flex;gap:24px;margin-left:auto}
+.nav a{color:var(--mist);text-decoration:none;font-size:14.5px}
+.nav a:hover{color:var(--cream)}
+.top .btn-store{padding:9px 16px;font-size:14px;box-shadow:none}
+@media (max-width:900px){.nav{display:none}.top .btn-store{margin-left:auto}}
+
+.btn-store{display:inline-flex;align-items:center;gap:9px;background:var(--cream);color:#0B0F22;
+  text-decoration:none;font-weight:650;font-size:16px;line-height:1.2;padding:15px 24px;border-radius:999px;
+  box-shadow:0 12px 30px rgba(0,0,0,.35);transition:transform .2s ease,box-shadow .2s ease}
+.btn-store:hover{transform:translateY(-1px);box-shadow:0 16px 36px rgba(0,0,0,.42)}
+.btn-store svg{width:17px;height:17px;flex:none}
+.btn-ghost{color:var(--cream);text-decoration:none;font-weight:600;padding:6px 0;
+  border-bottom:1px solid rgba(253,246,236,.35)}
+.btn-ghost:hover{border-color:var(--cream)}
+
+/* ── the phones ── */
+.device{position:relative;container-type:inline-size;transform:rotate(var(--tilt,0deg))}
+.device .phone{position:relative;left:auto;transform:none;padding:2.3cqw;
+  --pr:15.65cqw;border-radius:15.65cqw;
+  box-shadow:0 0 0 .38cqw rgba(255,255,255,.17),0 5cqw 9cqw rgba(0,0,0,.42),0 14cqw 24cqw rgba(0,0,0,.38)}
+.device .screen{border-radius:13.35cqw}
+.device .pop{transform:rotate(var(--rot,0deg))}
+.device .obj{position:absolute;z-index:4;pointer-events:none;transform:rotate(var(--rot,0deg));
+  filter:drop-shadow(0 2.6cqw 3.6cqw rgba(0,0,0,.42))}
+.stage{margin:0;justify-self:center;width:clamp(232px,23vw,300px)}
+/* The home screen is all widgets at the top: as on the store frame, the phone is cut below them, here by fading out. */
+.device.is-cropped{translate:0 16%}
+@media (max-width:900px){.device.is-cropped{translate:none;margin-bottom:-52%}}
+.device.is-cropped .phone{-webkit-mask:linear-gradient(to bottom,#000 52%,transparent 70%);mask:linear-gradient(to bottom,#000 52%,transparent 70%)}
+
+/* ── hero ── */
+.hero{position:relative;overflow:hidden;overflow:clip;isolation:isolate;
+  --zen:var(--sky-zen,#070A18);--hor:var(--sky-hor,#0E1430);--acc:var(--sky-acc,#FFD9A0);--stars:var(--sky-stars,0.85)}
+.sky,.sky .hor,.sky .glow,.sky .stars,.sky .grain,.sky .fade{position:absolute;inset:0}
+.sky{z-index:-1;background-color:var(--zen)}
+.sky-animating .sky{transition:background-color 1.4s ease}
+.sky .hor{background-color:var(--hor);
+  -webkit-mask:linear-gradient(to bottom,transparent 16%,#000 92%);mask:linear-gradient(to bottom,transparent 16%,#000 92%)}
+.sky-animating .sky .hor{transition:background-color 1.4s ease}
+.sky .glow{inset:auto;width:min(110vw,1100px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);
+  left:var(--sun-x,50%);top:calc(22% + var(--sun-y,10%) * .78);
+  background:radial-gradient(circle,rgba(255,226,180,.2) 0%,rgba(255,226,180,0) 60%)}
+.sky-animating .sky .glow{transition:left 1.6s ease,top 1.6s ease}
+.sky .stars{opacity:var(--stars);background-image:
+  radial-gradient(1.3px 1.3px at 7% 14%,#fff 60%,transparent 62%),radial-gradient(1px 1px at 14% 33%,#fff 60%,transparent 62%),
+  radial-gradient(1.6px 1.6px at 22% 9%,#fff 60%,transparent 62%),radial-gradient(1px 1px at 29% 24%,#fff 60%,transparent 62%),
+  radial-gradient(1.2px 1.2px at 37% 6%,#fff 60%,transparent 62%),radial-gradient(1px 1px at 44% 19%,#fff 60%,transparent 62%),
+  radial-gradient(1.5px 1.5px at 52% 11%,#fff 60%,transparent 62%),radial-gradient(1px 1px at 58% 28%,#fff 60%,transparent 62%),
+  radial-gradient(1.2px 1.2px at 66% 7%,#fff 60%,transparent 62%),radial-gradient(1px 1px at 72% 21%,#fff 60%,transparent 62%),
+  radial-gradient(1.6px 1.6px at 80% 12%,#fff 60%,transparent 62%),radial-gradient(1px 1px at 87% 30%,#fff 60%,transparent 62%),
+  radial-gradient(1.3px 1.3px at 93% 8%,#fff 60%,transparent 62%),radial-gradient(1px 1px at 4% 41%,#fff 60%,transparent 62%),
+  radial-gradient(1px 1px at 34% 39%,#fff 60%,transparent 62%),radial-gradient(1.2px 1.2px at 62% 37%,#fff 60%,transparent 62%),
+  radial-gradient(1px 1px at 76% 44%,#fff 60%,transparent 62%),radial-gradient(1.2px 1.2px at 96% 38%,#fff 60%,transparent 62%)}
+.sky .grain{background:url("{{GRAIN}}") repeat;background-size:64px 64px;opacity:.5;mix-blend-mode:overlay}
+.sky .fade{top:auto;height:120px;background:linear-gradient(to bottom,rgba(7,10,24,0),var(--night))}
+
+/* The arc the app is named for, with the sun at the visitor's hour on it. */
+.arc{position:absolute;left:0;right:0;bottom:0;height:74%;pointer-events:none}
+.arc svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.sun{position:absolute;width:14px;height:14px;border-radius:50%;transform:translate(-50%,-50%);
+  background:#FFF4E2;box-shadow:0 0 0 5px rgba(255,236,206,.14),0 0 26px 9px rgba(255,214,150,.6);left:var(--sun-x,0%);top:var(--sun-y,90%)}
+.hero[data-phase="windDown"] .sun,.hero[data-phase="night"] .sun{background:#E6E9FF;
+  box-shadow:0 0 0 5px rgba(201,207,255,.14),0 0 26px 9px rgba(185,194,255,.5)}
+
+/* Multi-phase zero-flash hero phone and caption slots */
+.hero-phone-slot {
+  display: none !important;
+}
+.hero[data-phase="rise"] .hero-phone-slot[data-hero-phase="rise"],
+.hero[data-phase="peak"] .hero-phone-slot[data-hero-phase="peak"],
+.hero[data-phase="dip"] .hero-phone-slot[data-hero-phase="dip"],
+.hero[data-phase="evening"] .hero-phone-slot[data-hero-phase="evening"],
+.hero[data-phase="windDown"] .hero-phone-slot[data-hero-phase="windDown"],
+.hero[data-phase="night"] .hero-phone-slot[data-hero-phase="night"],
+[data-phase="rise"] .hero .hero-phone-slot[data-hero-phase="rise"],
+[data-phase="peak"] .hero .hero-phone-slot[data-hero-phase="peak"],
+[data-phase="dip"] .hero .hero-phone-slot[data-hero-phase="dip"],
+[data-phase="evening"] .hero .hero-phone-slot[data-hero-phase="evening"],
+[data-phase="windDown"] .hero .hero-phone-slot[data-hero-phase="windDown"],
+[data-phase="night"] .hero .hero-phone-slot[data-hero-phase="night"] {
+  display: block !important;
+}
+:root:not([data-phase]) .hero .hero-phone-slot[data-hero-phase="evening"] {
+  display: block !important;
+}
+
+.hero-cap-slot {
+  display: none;
+}
+.hero[data-phase="rise"] .hero-cap-slot[data-hero-phase="rise"],
+.hero[data-phase="peak"] .hero-cap-slot[data-hero-phase="peak"],
+.hero[data-phase="dip"] .hero-cap-slot[data-hero-phase="dip"],
+.hero[data-phase="evening"] .hero-cap-slot[data-hero-phase="evening"],
+.hero[data-phase="windDown"] .hero-cap-slot[data-hero-phase="windDown"],
+.hero[data-phase="night"] .hero-cap-slot[data-hero-phase="night"],
+[data-phase="rise"] .hero .hero-cap-slot[data-hero-phase="rise"],
+[data-phase="peak"] .hero .hero-cap-slot[data-hero-phase="peak"],
+[data-phase="dip"] .hero .hero-cap-slot[data-hero-phase="dip"],
+[data-phase="evening"] .hero .hero-cap-slot[data-hero-phase="evening"],
+[data-phase="windDown"] .hero .hero-cap-slot[data-hero-phase="windDown"],
+[data-phase="night"] .hero .hero-cap-slot[data-hero-phase="night"] {
+  display: inline;
+}
+:root:not([data-phase]) .hero .hero-cap-slot[data-hero-phase="evening"] {
+  display: inline;
+}
+
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:clamp(36px,6vw,96px);
+  align-items:center;padding-block:clamp(52px,8vw,108px) clamp(40px,6vw,72px)}
+.hero h1{font-size:clamp(48px,7.3vw,104px);line-height:.97;letter-spacing:-.026em;margin:0}
+.hero h1 em{color:var(--acc);transition:color 1.4s ease}
+.kicker .dot{box-shadow:none}
+.hero .kicker .dot{width:7px;height:7px;border-radius:50%;background:var(--acc)}
+.lede{font-size:clamp(17px,1.45vw,20px);color:#EEE6EE;max-width:33em;margin:28px 0 34px}
+.ctas{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center}
+.promises{list-style:none;padding:0;margin:30px 0 0;display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14.5px;color:var(--mist)}
+.hero .stage{width:clamp(244px,25vw,336px)}
+.hero figcaption{margin-top:30px;text-align:center;font-size:14px;font-weight:500;color:var(--mist)}
+.hero-note{font-size:14px;color:var(--mist);margin:0;padding-bottom:34px;position:relative}
+@media (max-width:900px){
+  .hero-grid{grid-template-columns:1fr}
+  .hero .stage{width:min(64vw,290px);margin-top:12px}
+}
+
+/* ── one day ── */
+.day-head{padding-block:clamp(72px,10vw,132px) clamp(8px,2vw,24px);
+  background:linear-gradient(180deg,var(--night),#1E1C4A)}
+.scene{position:relative;overflow:hidden;overflow:clip;isolation:isolate;
+  background:linear-gradient(180deg,var(--zen),var(--next))}
+.scene::before{content:"";position:absolute;z-index:-1;width:min(96vw,980px);aspect-ratio:1;border-radius:50%;
+  right:-14%;top:50%;transform:translateY(-50%);opacity:.5;
+  background:radial-gradient(circle,var(--hor) 0%,rgba(0,0,0,0) 62%)}
+.scene.flip::before{right:auto;left:-14%}
+.scene-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;
+  gap:clamp(48px,8vw,120px);padding-block:clamp(72px,9vw,128px)}
+.scene.flip .scene-copy{order:2}
+.scene-copy{min-width:0}
+.scene-when{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:0 0 16px;font-size:15px;font-weight:600;color:var(--mist)}
+.scene-when time{font-family:var(--display);font-size:34px;font-weight:400;letter-spacing:-.01em;
+  color:var(--cream);font-variant-numeric:tabular-nums}
+.scene h3{font-size:clamp(38px,4.6vw,64px);line-height:1;letter-spacing:-.022em;margin:0}
+.scene-sub{font-size:19px;color:#F1E9EF;margin:20px 0 0;max-width:30em}
+.scene-body{color:var(--mist);margin:14px 0 0;max-width:33em}
+.more{display:inline-block;margin-top:20px;color:var(--acc);font-weight:650;text-decoration:none}
+.more:hover{text-decoration:underline}
+@media (max-width:900px){
+  .scene-grid{grid-template-columns:1fr;gap:56px}
+  .scene.flip .scene-copy{order:0}
+  .scene .stage{width:min(60vw,280px)}
+  .scene::before,.scene.flip::before{left:50%;right:auto;top:auto;bottom:-30%;transform:translateX(-50%)}
+}
+
+/* ── the calculator ── */
+.calc-sec{background:linear-gradient(180deg,#110F38,var(--night) 70%);padding-block:clamp(80px,10vw,136px)}
+.calc-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(36px,6vw,80px);
+  margin-top:clamp(36px,5vw,56px);align-items:start}
+.calc{display:grid;gap:26px;margin:0}
+.field{display:grid;gap:10px;margin:0;padding:0;border:0;min-width:0}
+.field > label,.field legend{font-size:15px;font-weight:600;color:var(--cream);padding:0}
+.field legend{margin-bottom:10px}
+.landing-page select { appearance: none;-webkit-appearance:none;width:100%;font:inherit;font-size:17px;color:var(--cream);
+  background:var(--glass) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23C3BACB' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 16px center;
+  border:1px solid var(--glass-edge);border-radius:14px;padding:14px 44px 14px 16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.landing-page select option { background: #0E1430; color: var(--cream); }
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.opt{position:relative;display:block;cursor:pointer}
+.opt input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.opt span{display:block;height:100%;padding:14px 14px 15px;border-radius:14px;background:var(--glass);
+  border:1px solid var(--glass-edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.1);transition:border-color .2s,background .2s}
+.opt b{display:block;font-size:15px;font-weight:650;line-height:1.3}
+.opt small{display:block;font-size:13px;color:var(--mist);margin-top:5px;line-height:1.4}
+.opt input:checked + span{border-color:#FFE0A8;background:rgba(255,224,168,.1)}
+.opt input:focus-visible + span{outline:2px solid var(--gold);outline-offset:3px}
+@media (max-width:560px){.opts{grid-template-columns:1fr}}
+
+.result{display:block;border-radius:28px;padding:clamp(24px,3.4vw,40px);color:#F6FAFD;
+  background:linear-gradient(172deg,#0D1B2E,#173248 55%,#2E5C76);border:1px solid rgba(255,255,255,.18);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 30px 70px rgba(0,0,0,.45)}
+.r-label{font-size:15px;font-weight:600;color:#AFC6D6}
+.r-time{font-family:var(--display);font-size:clamp(76px,10vw,124px);line-height:1;letter-spacing:-.03em;
+  color:#FFE0A8;margin-top:10px;font-variant-numeric:tabular-nums}
+.r-time span{font-size:.4em;letter-spacing:0;margin-left:.12em}
+.r-line{margin:14px 0 0;font-size:17px;color:#E4EEF5;max-width:30em}
+.r-curve{display:block;width:100%;height:auto;margin-top:22px}
+.r-compare{margin:14px 0 0;font-size:15px;color:#AFC6D6}
+.calc-cta{margin:26px 0 0;font-size:15px;color:var(--mist)}
+.calc-cta a{color:var(--gold);font-weight:650;text-decoration:none}
+@media (max-width:900px){.calc-grid{grid-template-columns:1fr}}
+
+/* Ask ARC, live: the app's sheet in a phone, answering with the calculator's inputs. */
+.ask-grid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(44px,7vw,112px);align-items:center;
+  margin-top:clamp(72px,9vw,120px);padding-top:clamp(56px,7vw,88px);border-top:1px solid var(--line)}
+.ask-phone{margin:0;width:clamp(282px,27vw,364px)}
+.ask-copy h3{font-size:clamp(38px,4.4vw,60px);line-height:1;letter-spacing:-.022em;margin:0}
+.ask-copy h3 em{color:var(--gold)}
+.ask-copy p:not(.kicker){color:var(--mist);font-size:18px;margin:20px 0 0;max-width:31em}
+.ask-copy .ask-note{font-size:15.5px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+/* The sheet's chips and Done are buttons on the page; the screen's own CSS draws them. */
+.ask-phone button{font-family:inherit;letter-spacing:inherit;margin:0;cursor:pointer;-webkit-appearance:none;appearance:none}
+.ask-phone button:hover{filter:brightness(1.18)}
+@keyframes ask-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.ask-new > *{animation:ask-in .36s ease both;animation-delay:var(--d,0s)}
+@media (max-width:900px){
+  .ask-grid{grid-template-columns:1fr}
+  .ask-copy{order:-1}
+  .ask-phone{width:min(78vw,350px);justify-self:center}
+}
+
+/* ── chronotypes ── */
+.chronos{position:relative;padding-block:clamp(72px,9vw,128px);overflow:hidden;overflow:clip;
+  background:radial-gradient(70% 60% at 22% 55%,#16294A 0%,rgba(7,10,24,0) 70%),var(--night)}
+.chrono-grid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(40px,6vw,88px);align-items:center;
+  margin-top:clamp(40px,5vw,64px)}
+.chrono-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+/* Each card on its type's own palette from the app's tokens, with the app's drawing of the animal. */
+.chrono{position:relative;border-radius:24px;padding:22px;overflow:hidden;
+  background:linear-gradient(165deg,var(--c-0),var(--c-1) 62%,var(--c-2));border:1px solid rgba(255,255,255,.12)}
+.chrono-top{display:flex;align-items:center;gap:14px}
+.chrono-ani{width:66px;height:66px;flex:none;line-height:0}
+.chrono-ani svg{width:100%!important;height:100%!important;display:block}
+.chrono h3{font-size:40px;line-height:1;margin:0;color:var(--c-acc)}
+.chrono-tag{margin:5px 0 0;font-family:var(--display);font-size:19px;line-height:1.2;color:#F3EEF4}
+.chrono-rule{margin:18px 0 0;font-size:14px;color:rgba(255,255,255,.74)}
+.chrono dl{display:flex;gap:26px;margin:12px 0 0;padding-top:12px;border-top:1px solid rgba(255,255,255,.14)}
+.chrono dt{font-size:13px;font-weight:600;color:rgba(255,255,255,.66)}
+.chrono dd{margin:3px 0 0;font-family:var(--display);font-size:25px;line-height:1.1;color:var(--c-acc);font-variant-numeric:tabular-nums;white-space:nowrap}
+.chrono-blurb{margin:14px 0 0;font-size:14.5px;line-height:1.5;color:rgba(255,255,255,.78)}
+.chrono a{display:inline-block;margin-top:14px;font-size:14px;font-weight:650;color:var(--c-acc);text-decoration:none}
+.chrono a:hover{text-decoration:underline}
+.chronos .stage{width:clamp(220px,21vw,286px)}
+@media (max-width:1020px){.chrono-grid{grid-template-columns:1fr}.chronos .stage{width:min(60vw,270px)}}
+@media (max-width:560px){.chrono-cards{grid-template-columns:1fr}}
+
+/* ── how, faq ── */
+.how,.faq{padding-block:clamp(72px,9vw,120px)}
+.how{background:linear-gradient(180deg,var(--night),var(--night-2))}
+.steps{list-style:none;padding:0;margin:clamp(36px,5vw,56px) 0 0;display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,4vw,56px);counter-reset:step}
+.steps li{counter-increment:step;padding-top:22px;border-top:1px solid var(--line)}
+.steps li::before{content:counter(step);display:block;font-family:var(--display);font-size:48px;line-height:1;color:var(--gold)}
+.steps h3{font-size:21px;font-weight:650;margin:16px 0 0;letter-spacing:-.005em}
+.steps p{margin:10px 0 0;color:var(--mist);font-size:16px}
+@media (max-width:900px){.steps{grid-template-columns:1fr}}
+
+.fine{color:var(--mist);font-size:13.5px;line-height:1.55;max-width:62em;margin:22px 0 0}
+.fine a{color:var(--cream)}
+
+.faq{background:linear-gradient(180deg,var(--night-2),var(--night))}
+.faq-list{margin-top:clamp(32px,4vw,48px);max-width:860px;border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:20px;align-items:center;
+  padding:22px 2px;font-size:19px;font-weight:600}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-family:var(--display);font-size:30px;line-height:1;color:var(--gold);flex:none;transition:transform .25s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{margin:0 0 24px;color:var(--mist);max-width:44em}
+
+/* ── closing: the App Store header, playing, then the button ── */
+.closing{position:relative;overflow:hidden;overflow:clip;background:var(--night)}
+.band{position:relative;width:100%;aspect-ratio:1920/822;max-height:80vh;
+  -webkit-mask:linear-gradient(to bottom,transparent 0,#000 16%,#000 84%,transparent 100%);
+  mask:linear-gradient(to bottom,transparent 0,#000 16%,#000 84%,transparent 100%)}
+.band-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.closing-inner{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;
+  padding-block:clamp(4px,1vw,16px) clamp(96px,11vw,150px)}
+.closing p:not(.fine){color:#EFE5EA;font-size:19px;margin:0 0 30px;max-width:28em}
+.closing .fine{margin-top:20px}
+@media (max-width:700px){.band{aspect-ratio:auto;height:min(78vw,320px)}}
+
+/* ── footer ── */
+.foot{background:var(--night);border-top:1px solid var(--line);padding-block:56px 40px;font-size:14.5px}
+.foot-grid{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(4,minmax(0,1fr));gap:36px 28px}
+.foot p{color:var(--mist);margin:14px 0 0;max-width:24em}
+.foot h4{margin:0 0 12px;font-size:14.5px;font-weight:600;letter-spacing:normal;text-transform:none;color:var(--mist)}
+.foot ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.foot a{color:var(--cream);text-decoration:none}
+.foot a:hover{text-decoration:underline}
+.foot .contact{user-select:all}
+.foot-base{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:44px;padding-top:22px;border-top:1px solid var(--line);color:var(--mist)}
+.foot-base span{margin-right:auto}
+@media (max-width:980px){.foot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.foot-brand{grid-column:1/-1}}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+
+.landing-page [hidden]{display:none!important}
+
+/* ── the film: the App Store app preview, with its title cards as chapters ── */
+.film-sec{position:relative;padding-block:clamp(88px,11vw,150px);
+  background:radial-gradient(60% 50% at 78% 50%,rgba(90,49,101,.28),rgba(7,10,24,0) 70%),linear-gradient(180deg,#04071A,var(--night) 70%)}
+.film-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(48px,8vw,128px);align-items:center}
+.film-stage{margin:0;width:clamp(262px,25vw,340px);display:flex;flex-direction:column;align-items:center;gap:22px}
+.film-device{width:100%}
+.film-video{display:block;width:100%;height:auto;aspect-ratio:590/1280;border-radius:13.35cqw;background:#0B0F22;object-fit:cover}
+.chapters{list-style:none;margin:clamp(32px,4vw,48px) 0 0;padding:0;max-width:560px;border-top:1px solid var(--line)}
+.chapter{position:relative;display:grid;grid-template-columns:62px minmax(0,1fr);align-items:baseline;width:100%;
+  padding:15px 0 16px;margin:0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--mist);
+  font:inherit;text-align:left;cursor:pointer}
+.chapter-at{font-size:14px;font-variant-numeric:tabular-nums}
+.chapter-title{font-family:var(--display);font-size:clamp(23px,2.1vw,29px);line-height:1.1;letter-spacing:-.01em;transition:color .3s ease}
+.chapter:hover .chapter-title,.chapter.is-on .chapter-title{color:var(--cream)}
+.chapter.is-on .chapter-at{color:var(--gold)}
+.chapter-bar{position:absolute;left:0;right:0;bottom:-1px;height:1px;overflow:hidden}
+.chapter-bar span{display:block;width:0;height:100%;background:var(--gold)}
+.film-sound{display:inline-flex;align-items:center;gap:9px;padding:9px 16px;border-radius:999px;border:1px solid rgba(253,246,236,.28);
+  background:none;color:var(--cream);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
+.film-sound:hover{border-color:var(--cream)}
+.film-copy{min-width:0}
+.film-sound-label{white-space:nowrap}
+.film-sound svg{width:16px;height:16px;flex:none}
+.film-sound .on{display:none}
+.film-sound[aria-pressed="true"] .on{display:block}
+.film-sound[aria-pressed="true"] .off{display:none}
+@media (max-width:900px){
+  .film-grid{grid-template-columns:1fr}
+  .film-stage{width:min(72vw,320px);justify-self:center;order:-1}
+}
+
+/* ── winter: the sky just before sunrise, the store's winter frame and its reel ── */
+.winter{position:relative;overflow:hidden;overflow:clip;isolation:isolate;padding-block:clamp(84px,10vw,140px);
+  background:linear-gradient(180deg,var(--night) 0%,#0A0D2C 30%,#22193F 74%,#110F38 100%)}
+.winter-sky{position:absolute;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(52% 40% at 76% 100%,rgba(201,115,58,.4) 0%,rgba(128,73,90,.2) 46%,rgba(10,13,44,0) 76%),
+  radial-gradient(1.3px 1.3px at 6% 12%,#fff 60%,transparent 62%),radial-gradient(1px 1px at 15% 30%,#fff 60%,transparent 62%),
+  radial-gradient(1.5px 1.5px at 24% 8%,#fff 60%,transparent 62%),radial-gradient(1px 1px at 33% 22%,#fff 60%,transparent 62%),
+  radial-gradient(1.2px 1.2px at 41% 5%,#fff 60%,transparent 62%),radial-gradient(1px 1px at 49% 17%,#fff 60%,transparent 62%),
+  radial-gradient(1.4px 1.4px at 57% 10%,#fff 60%,transparent 62%),radial-gradient(1px 1px at 66% 26%,#fff 60%,transparent 62%),
+  radial-gradient(1.2px 1.2px at 74% 6%,#fff 60%,transparent 62%),radial-gradient(1px 1px at 83% 19%,#fff 60%,transparent 62%),
+  radial-gradient(1.5px 1.5px at 91% 9%,#fff 60%,transparent 62%),radial-gradient(1px 1px at 97% 31%,#fff 60%,transparent 62%);
+  opacity:.9;
+  /* The sunrise glow sits on the section's lower edge; it fades out before it, so no line shows. */
+  -webkit-mask:linear-gradient(to bottom,#000 70%,transparent);mask:linear-gradient(to bottom,#000 70%,transparent)}
+.winter-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(44px,6vw,96px);align-items:center}
+.winter-copy{min-width:0}
+.landing-page .winter h2{font-size:clamp(46px,6.2vw,88px);line-height:.98}
+.winter-lede{font-size:clamp(17px,1.45vw,20px);color:#EEE6EE;max-width:30em;margin:24px 0 0}
+.winter-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:34px 0 0;padding:0;
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.winter-facts div{padding:16px 14px 18px 0;min-width:0;display:flex;flex-direction:column;justify-content:space-between}
+.winter-facts div + div{padding-left:16px;border-left:1px solid var(--line)}
+.winter-facts dt{font-size:14px;font-weight:600;color:var(--mist);line-height:1.35}
+.winter-facts dd{margin:8px 0 0;font-family:var(--display);font-size:clamp(28px,2.6vw,34px);line-height:1;
+  color:var(--cream);font-variant-numeric:tabular-nums;white-space:nowrap}
+.winter-facts div:last-child dd{color:var(--gold)}
+.winter-quote{margin:30px 0 0;padding:0}
+.winter-quote p{margin:0;font-family:var(--display);font-size:clamp(23px,2.1vw,28px);line-height:1.22;color:var(--cream);
+  text-wrap:pretty;max-width:24em}
+.winter-quote p::before{content:"“";color:var(--gold)}
+.winter-quote p::after{content:"”";color:var(--gold)}
+.winter-quote footer{margin-top:10px;font-size:14px;font-weight:500;color:var(--mist)}
+.winter-note{margin:24px 0 0;font-size:14.5px;color:var(--mist)}
+.winter-media{display:flex;justify-content:center;padding-left:clamp(0px,4vw,56px)}
+.winter-media .stage{width:clamp(236px,23vw,312px);margin:0;flex:none}
+@media (max-width:1020px){
+  .winter-grid{grid-template-columns:1fr}
+  .winter-media{justify-content:center;padding-left:0}
+}
+@media (max-width:640px){
+  .winter-facts{grid-template-columns:1fr}
+  .winter-facts div{flex-direction:row;justify-content:space-between;align-items:baseline;gap:16px;padding:12px 0}
+  .winter-facts div + div{padding-left:0;border-left:0;border-top:1px solid var(--line)}
+  .winter-facts dd{margin:0}
+  .winter-media .stage{width:min(64vw,280px)}
+}
+
+/* ── the real app screens, from appstore/generator ── */
+{{PHONE_CSS}}
+</style>
+<!--/TOP-->
+<!--BODY-->
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="{{SITE}}/"><img src="{{ICON}}" alt="" width="30" height="30">ARC</a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#day">A day with ARC</a>
+      <a href="#film">Watch</a>
+      <a href="#cutoff">Coffee cutoff</a>
+      <a href="#chronotypes">Chronotypes</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn-store" href="{{APP_STORE_URL}}">Download</a>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="top">
+  <div class="sky" aria-hidden="true">
+    <div class="hor"></div><div class="stars"></div><div class="glow"></div><div class="grain"></div>
+    <div class="arc">
+      <svg viewBox="0 0 1000 300" preserveAspectRatio="none">
+        <defs><linearGradient id="arc-g" x1="0" y1="0" x2="1000" y2="0" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#FFD9A0"/><stop offset=".33" stop-color="#FFF1D6"/>
+          <stop offset=".62" stop-color="#FFC48A"/><stop offset="1" stop-color="#B9C2FF"/></linearGradient></defs>
+        <path d="M0 270 C 300 -10 700 -10 1000 270" stroke="url(#arc-g)" stroke-width="14" fill="none" opacity=".1" vector-effect="non-scaling-stroke"/>
+        <path d="M0 270 C 300 -10 700 -10 1000 270" stroke="url(#arc-g)" stroke-width="5" fill="none" opacity=".26" vector-effect="non-scaling-stroke"/>
+        <path d="M0 270 C 300 -10 700 -10 1000 270" stroke="url(#arc-g)" stroke-width="1.6" fill="none" opacity=".95" vector-effect="non-scaling-stroke"/>
+      </svg>
+      <span class="sun"></span>
+    </div>
+    <div class="fade"></div>
+  </div>
+
+  <div class="wrap hero-grid">
+    <div>
+      <p class="kicker"><span class="dot"></span><span id="now-line">Circadian rhythm tracker for iPhone</span></p>
+      <h1>You’re not lazy. You’re on the <em>wrong clock</em>.</h1>
+      <p class="lede">ARC tells you why you feel the way you do right now, gives you the one thing worth doing about it, and shows you over the weeks whether it’s working.</p>
+      <div class="ctas">
+        <a class="btn-store" href="{{APP_STORE_URL}}">Download on the App Store</a>
+        <a class="btn-ghost" href="#cutoff">Find your coffee cutoff</a>
+      </div>
+      <ul class="promises" aria-label="What ARC does not need">
+        <li>No account</li><li>No location access</li><li>No wearable</li><li>No sleep score</li>
+      </ul>
+    </div>
+    <figure class="stage" role="img" aria-label="ARC's Today screen">
+      <!--@HERO_PHONE-->
+      <figcaption id="hero-cap"><!--@HERO_CAPS--></figcaption>
+    </figure>
+  </div>
+  <p class="wrap hero-note">The sky on this page follows the time where you are. ARC’s screen does the same, all day.</p>
+</section>
+
+<section id="day" aria-labelledby="day-title">
+  <div class="day-head">
+    <div class="wrap sec-head">
+      <p class="kicker">One day with ARC</p>
+      <h2 id="day-title">It explains today, and <em>proves it</em> over weeks.</h2>
+      <p>Every screen below is the real app, on one Bear’s day: up at 7:00, in bed at 11:00, one coffee at 8:30.</p>
+    </div>
+  </div>
+  <!--@DAY-->
+</section>
+
+<section class="film-sec" id="film" aria-labelledby="film-title">
+  <div class="wrap film-grid">
+    <div class="film-copy">
+      <div class="sec-head">
+        <p class="kicker">Watch</p>
+        <h2 id="film-title">One day, in <em>{{FILM_SECS}} seconds</em>.</h2>
+        <p>The same Bear’s day, the way it plays out on the phone. Pick a moment to jump to it.</p>
+      </div>
+      <ol class="chapters" aria-label="Moments in the film"><!--@FILM_CHAPTERS--></ol>
+    </div>
+    <figure class="film-stage">
+      <!--@FILM_PHONE-->
+      <button class="film-sound" type="button" aria-pressed="false">
+        <svg class="off" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6v4h2.5l3.5 3V3L5 6z"/><path d="M11 6l3 4M14 6l-3 4"/></svg>
+        <svg class="on" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6v4h2.5l3.5 3V3L5 6z"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.6a6 6 0 0 1 0 8.8"/></svg>
+        <span class="film-sound-label">Sound on</span>
+      </button>
+    </figure>
+  </div>
+</section>
+
+<section class="winter" id="winter" aria-labelledby="winter-title" data-season="{{WINTER_SEASON}}">
+  <div class="winter-sky" aria-hidden="true"></div>
+  <div class="wrap winter-grid">
+    <div class="winter-copy">
+      <p class="kicker"><!--@WINTER_KICKER--></p>
+      <h2 id="winter-title">Up before <em>the sun?</em></h2>
+      <p class="winter-lede">Dark mornings change the plan. ARC opens your light window at sunrise and tells you what helps until then.</p>
+      <dl class="winter-facts">
+        <div><dt>Alarm</dt><dd>{{W_WAKE}}</dd></div>
+        <div><dt>{{W_PLACE}} sunrise, {{W_DATE}}</dt><dd>{{W_SUNRISE}}</dd></div>
+        <div><dt>Light window opens</dt><dd>{{W_OPENS}}</dd></div>
+      </dl>
+      <blockquote class="winter-quote">
+        <p>{{W_SENTENCE}}</p>
+        <footer>ARC at {{W_NOW}}, {{W_DATE}}</footer>
+      </blockquote>
+      <p class="winter-note">Sunrise comes from your time zone. ARC never asks for your location.</p>
+    </div>
+    <div class="winter-media">
+      <figure class="stage" role="img" aria-label="{{W_PHONE_LABEL}}"><!--@WINTER_PHONE--></figure>
+    </div>
+  </div>
+</section>
+
+<section class="calc-sec" id="cutoff" aria-labelledby="cutoff-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="kicker">Try it now</p>
+      <h2 id="cutoff-title">When is your <em>last safe coffee</em>?</h2>
+      <p>The same maths ARC runs, before you’ve logged anything. In the app it moves with every cup you log.</p>
+    </div>
+    <div class="calc-grid">
+      <form class="calc" id="calc" novalidate>
+        <div class="field">
+          <label for="bed">Bedtime</label>
+          <select id="bed" name="bed">
+            <option value="21:00">9:00 PM</option><option value="21:30">9:30 PM</option>
+            <option value="22:00">10:00 PM</option><option value="22:30">10:30 PM</option>
+            <option value="23:00" selected>11:00 PM</option><option value="23:30">11:30 PM</option>
+            <option value="00:00">12:00 AM</option><option value="00:30">12:30 AM</option>
+            <option value="01:00">1:00 AM</option><option value="01:30">1:30 AM</option>
+            <option value="02:00">2:00 AM</option>
+          </select>
+        </div>
+        <fieldset class="field">
+          <legend>{{S:onboarding.sensitivity.q}}</legend>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="sens" id="sens-high" value="high"><span><b>{{S:onboarding.sensitivity.options.high.label}}</b><small>{{S:onboarding.sensitivity.options.high.sub}}</small></span></label>
+            <label class="opt"><input type="radio" name="sens" id="sens-normal" value="normal" checked><span><b>{{S:onboarding.sensitivity.options.normal.label}}</b><small>{{S:onboarding.sensitivity.options.normal.sub}}</small></span></label>
+            <label class="opt"><input type="radio" name="sens" id="sens-low" value="low"><span><b>{{S:onboarding.sensitivity.options.low.label}}</b><small>{{S:onboarding.sensitivity.options.low.sub}}</small></span></label>
+          </div>
+        </fieldset>
+        <div class="field">
+          <label for="drink">Your next drink</label>
+          <select id="drink" name="drink"><!--@DRINKS--></select>
+        </div>
+      </form>
+
+      <output class="result" id="result" for="bed drink" aria-live="polite">
+        <div class="r-label">{{S:today.cutoffLabel}}</div>
+        <div class="r-time" id="r-time">{{CUT_TIME}}<span>{{CUT_SUFFIX}}</span></div>
+        <p class="r-line" id="r-line">{{CUT_LINE}}</p>
+        <svg class="r-curve" id="r-curve" viewBox="0 0 600 210" role="img" aria-label="Caffeine left in you from the cutoff to bedtime"></svg>
+        <p class="r-compare" id="r-compare"></p>
+      </output>
+    </div>
+    <p class="calc-cta">This assumes nothing drunk yet today. <a href="{{APP_STORE_URL}}">ARC keeps it live as you log →</a></p>
+
+    <div class="ask-grid" id="ask">
+      <figure class="stage ask-phone" role="group" aria-label="Ask ARC, answering with the bedtime and drink above"><!--@ASK_PHONE--></figure>
+      <div class="ask-copy">
+        <p class="kicker">Ask ARC</p>
+        <h3>Then ask it <em>why</em>.</h3>
+        <p>Tap “Why?” on anything in your plan, and ARC answers with your own numbers: your bedtime, how fast you clear caffeine, the time right now. Try it here. The answers follow the bedtime and drink you picked above.</p>
+        <p class="ask-note">It isn’t a chatbot. Every question is one your plan can raise, every answer is worked out on your iPhone, and nothing you ask is sent anywhere.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="chronos" id="chronotypes" aria-labelledby="chrono-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="kicker">Your chronotype</p>
+      <h2 id="chrono-title">{{S:onboarding.identity.types.lion.name}}, {{S:onboarding.identity.types.bear.name}}, {{S:onboarding.identity.types.wolf.name}} or <em>{{S:onboarding.identity.types.dolphin.name}}</em>?</h2>
+      <p>{{CHRONO_SUB}}</p>
+    </div>
+    <div class="chrono-grid">
+      <figure class="stage" role="img" aria-label="ARC's chronotype reveal, for a Bear"><!--@CHRONO_PHONE--></figure>
+      <div class="chrono-cards"><!--@CHRONO--></div>
+    </div>
+  </div>
+</section>
+
+<section class="how" id="how" aria-labelledby="how-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="kicker">How it works</p>
+      <h2 id="how-title">Set it up once, then <em>live your day</em>.</h2>
+    </div>
+    <ol class="steps">
+      <li><h3>Have a short chat</h3><p>ARC asks about your mornings, your coffee and when you tend to crash, a tap at a time. You see your chronotype and your first day before you choose a plan. No account.</p></li>
+      <li><h3>Do one thing at a time</h3><p>Each part of the day gets one sentence about what your body is doing and one thing worth doing, in the app and on your home screen.</p></li>
+      <li><h3>Tap when you crash</h3><p>One tap. After about ten days ARC plans around the dip it measured, and Trends shows whether your crashes are falling. Logged something wrong? Fix it in Your day.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="faq" id="faq" aria-labelledby="faq-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="kicker">Questions</p>
+      <h2 id="faq-title">Before you <em>download</em>.</h2>
+    </div>
+    <div class="faq-list">
+      <details><summary>Do I need a wearable?</summary><p>No. ARC works from what you tell it in setup and a few taps a day. There’s nothing to wear or connect.</p></details>
+      <details><summary>Does ARC need my location?</summary><p>No. It estimates sunrise from your time zone, so it never asks for location access.</p></details>
+      <details><summary>What if the sun rises after I wake up?</summary><p>Then your light window opens at sunrise instead of at your alarm, and until then ARC tells you what helps: bright light indoors does most of the job. On the shortest day in {{W_PLACE}}, that is {{W_SUNRISE}}.</p></details>
+      <details><summary>Is Ask ARC a chatbot?</summary><p>No. It answers the questions your plan raises, like why your last safe coffee is when it is or what an espresso would change, and works every answer out on your iPhone from your own numbers. Nothing you ask is sent anywhere.</p></details>
+      <details><summary>Can I fix something I logged by mistake?</summary><p>Yes. Your day shows today and the two days before. Change a time or an amount, delete an entry, or add one you forgot, and your cutoff, your plan and what ARC has learned update with it.</p></details>
+      <details><summary>Where is my data kept?</summary><p>Your log is stored on your iPhone. There’s no account to create and nothing to sign in to.</p></details>
+      <details><summary>How is the coffee cutoff worked out?</summary><p>From your bedtime, how fast you clear caffeine and every drink you log, so that less than {{TARGET_MG}} mg is still in you when you go to bed. It moves each time you log a cup.</p></details>
+      <details><summary>Why no sleep score or streaks?</summary><p>On purpose. ARC tells you what your body is doing and what helps. It doesn’t grade your day.</p></details>
+      <details><summary>Does it work for shift workers?</summary><p>Yes, if your schedule is steady: set your own wake time and bedtime and the whole day follows. Rotas that change every few days are much harder to plan around.</p></details>
+      <details><summary>Which languages?</summary><p>English and German.</p></details>
+      <details><summary>How do I cancel?</summary><p>In iPhone Settings, tap your name, then Subscriptions, then ARC. Cancel at least 24 hours before the period ends and you won’t be charged again.</p></details>
+      <details><summary>Is ARC medical advice?</summary><p>No. ARC is a wellness app, not a treatment. If tiredness is affecting your health, talk to a doctor.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="closing" aria-labelledby="close-title">
+  <div class="band">
+    <video class="band-video" muted playsinline loop preload="none" width="1920" height="822" poster="{{MEDIA}}/arc-header.webp" aria-hidden="true"><source src="{{MEDIA}}/arc-header.mp4" type="video/mp4"></video>
+  </div>
+  <div class="wrap closing-inner">
+    <h2 id="close-title" class="sr">Your day, timed to your body clock</h2>
+    <p>Find your chronotype, and get a day built around it.</p>
+    <a class="btn-store" href="{{APP_STORE_URL}}">Download on the App Store</a>
+    <p class="fine">Free setup. Cancel anytime in the App Store.</p>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="{{SITE}}/"><img src="{{ICON}}" alt="" width="30" height="30">ARC</a>
+        <p>Plans your day around your chronotype: daylight, coffee, focus, and the dip you actually have.</p>
+        <p class="contact">pritamfinds@gmail.com</p>
+      </div>
+      <nav aria-label="Chronotypes"><h4>Chronotypes</h4><ul>
+        <li><a href="{{SITE}}/chronotype/lion">Lion schedule</a></li>
+        <li><a href="{{SITE}}/chronotype/bear">Bear schedule</a></li>
+        <li><a href="{{SITE}}/chronotype/wolf">Wolf schedule</a></li>
+        <li><a href="{{SITE}}/chronotype/dolphin">Dolphin schedule</a></li>
+        <li><a href="{{SITE}}/tools/chronotype-quiz">Chronotype quiz</a></li>
+      </ul></nav>
+      <nav aria-label="Free tools"><h4>Free tools</h4><ul>
+        <li><a href="{{SITE}}/tools/caffeine-calculator">Caffeine calculator</a></li>
+        <li><a href="{{SITE}}/tools/fatigue-diagnostic">Fatigue diagnostic</a></li>
+        <li><a href="{{SITE}}/tools/circadian-reset-planner">Sleep reset planner</a></li>
+        <li><a href="{{SITE}}/tools/sleep-cycle-calculator">Sleep cycle calculator</a></li>
+        <li><a href="{{SITE}}/tools/nap-calculator">Nap calculator</a></li>
+        <li><a href="{{SITE}}/tools/jetlag-planner">Jet lag planner</a></li>
+        <li><a href="{{SITE}}/tools">All tools</a></li>
+      </ul></nav>
+      <nav aria-label="Who it's for"><h4>For</h4><ul>
+        <li><a href="{{SITE}}/for/coffee-drinkers">Coffee drinkers</a></li>
+        <li><a href="{{SITE}}/for/founders">Founders</a></li>
+        <li><a href="{{SITE}}/for/adhd">ADHD</a></li>
+        <li><a href="{{SITE}}/for/shift-workers">Shift workers</a></li>
+        <li><a href="{{SITE}}/for/sleep-seekers">Sleep seekers</a></li>
+        <li><a href="{{SITE}}/for/biohackers">Biohackers</a></li>
+      </ul></nav>
+      <nav aria-label="Learn"><h4>Learn</h4><ul>
+        <li><a href="{{SITE}}/schedules">Schedules</a></li>
+        <li><a href="{{SITE}}/guides">Guides</a></li>
+        <li><a href="{{SITE}}/blog">Blog</a></li>
+        <li><a href="{{SITE}}/science">Science</a></li>
+        <li><a href="{{SITE}}/books">Books</a></li>
+        <li><a href="{{SITE}}/about">About</a></li>
+        <li><a href="{{SITE}}/support">Support</a></li>
+      </ul></nav>
+    </div>
+    <div class="foot-base">
+      <span>© 2026 ARC</span>
+      <a href="{{SITE}}/about">About</a>
+      <a href="{{SITE}}/schedules">Schedules</a>
+      <a href="{{SITE}}/site-map">Sitemap</a>
+      <a href="{{SITE}}/privacy">Privacy</a>
+      <a href="{{SITE}}/terms">Terms</a>
+      <a href="{{SITE}}/support">Support</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var PAGE = {{PAGE_DATA}};
+  var ENGINE = {{ENGINE}};
+
+  function clock(min) {
+    min = ((Math.round(min) % 1440) + 1440) % 1440;
+    var h = Math.floor(min / 60), m = min % 60;
+    return { time: (h % 12 || 12) + ":" + (m < 10 ? "0" : "") + m, suffix: h < 12 ? "AM" : "PM" };
+  }
+  function clockText(min) { var c = clock(min); return c.time + " " + c.suffix; }
+
+  /* ── the hero follows the visitor's hour ── */
+  /* ?at=15:20 shows another hour, for checking the page. */
+  function nowMinutes() {
+    var q = /[?&]at=(\d{1,2}):(\d{2})/.exec(location.search);
+    if (q) return Number(q[1]) * 60 + Number(q[2]);
+    var d = new Date();
+    return d.getHours() * 60 + d.getMinutes();
+  }
+  var now = nowMinutes(), h = now / 60;
+  var idx = h >= 23 || h < 4 ? 5 : h < 9 ? 0 : h < 13 ? 1 : h < 17.5 ? 2 : h < 21 ? 3 : 4;
+  var moment = PAGE.moments[idx], sky = PAGE.sky[idx];
+  var hero = document.querySelector(".hero");
+
+  /*
+   * Every phase's phone is already in the hero; CSS shows the one whose phase
+   * is on the root. The site's layout sets it before first paint, so there is
+   * no swap to see. Setting it here covers a page without that script.
+   */
+  hero.dataset.phase = moment.phase;
+  document.documentElement.setAttribute("data-phase", moment.phase);
+  hero.style.setProperty("--zen", sky.zen);
+  hero.style.setProperty("--hor", sky.hor);
+  hero.style.setProperty("--acc", idx === 5 ? "#C9CFFF" : PAGE.accents[moment.phase]);
+  hero.style.setProperty("--stars", idx >= 4 ? "0.85" : "0");
+  var nowLine = document.getElementById("now-line");
+  if (nowLine) nowLine.textContent = clockText(now) + " where you are";
+
+  /* The sun's place on the arc: 5 AM at the left horizon, midnight at the right. */
+  var f = h < 4 ? 1 : Math.min(1, Math.max(0, (h - 5) / 19));
+  function onArc(t) {
+    var u = 1 - t;
+    return { x: 3 * u * u * t * 300 + 3 * u * t * t * 700 + t * t * t * 1000,
+             y: u * u * u * 270 + 3 * u * u * t * -10 + 3 * u * t * t * -10 + t * t * t * 270 };
+  }
+  var sun = hero.querySelector(".sun");
+  function place(t) {
+    var p = onArc(t);
+    if (sun) {
+      sun.style.left = p.x / 10 + "%";
+      sun.style.top = p.y / 3 + "%";
+    }
+    hero.style.setProperty("--sun-x", p.x / 10 + "%");
+    hero.style.setProperty("--sun-y", p.y / 3 + "%");
+  }
+  place(f);
+
+  /*
+   * ── pop-outs centred on what they lift, as the store's fit pass does ──
+   * Measured in layout px (offsets ignore the device's tilt), so the card sits
+   * over its element whatever the sentence above it wraps to.
+   */
+  function anchorPops() {
+    document.querySelectorAll(".device .pop[data-anchor]").forEach(function (pop) {
+      var dev = pop.parentNode, phone = dev.querySelector(".phone");
+      var target = phone && phone.querySelector(pop.getAttribute("data-anchor"));
+      if (!target || !phone.offsetHeight) return;
+      var y = 0;
+      for (var n = target; n && n !== dev; n = n.offsetParent) y += n.offsetTop;
+      var nudge = Number(pop.getAttribute("data-nudge")) || 0;
+      pop.style.top = (y + target.offsetHeight / 2 - pop.offsetHeight / 2 + nudge * phone.offsetHeight) + "px";
+    });
+  }
+  anchorPops();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(anchorPops);
+  var anchorFrame = 0;
+  window.addEventListener("resize", function () {
+    cancelAnimationFrame(anchorFrame);
+    anchorFrame = requestAnimationFrame(anchorPops);
+  });
+
+  /* ── the winter section shows in the dark-morning months only ── */
+  /* ?on=2027-03-10 shows another day, for checking the page. */
+  var today = (function () {
+    var q = /[?&]on=(\d{4})-(\d{2})-(\d{2})/.exec(location.search);
+    return q ? new Date(Number(q[1]), Number(q[2]) - 1, Number(q[3]), 12) : new Date();
+  })();
+  var md = (today.getMonth() + 1) * 100 + today.getDate();
+  var winter = document.getElementById("winter");
+  if (winter) {
+    var season = (winter.getAttribute("data-season") || "").split("..");
+    var from = Number(season[0].replace("-", "")), to = Number((season[1] || "").replace("-", ""));
+    /* The season runs over New Year: in it if on or after `from`, or on or before `to`. */
+    var inSeason = from > to ? md >= from || md <= to : md >= from && md <= to;
+    if (!inSeason) winter.hidden = true;
+    var ymd = today.getFullYear() * 10000 + md;
+    winter.querySelectorAll("[data-until]").forEach(function (n) {
+      if (ymd > Number(n.getAttribute("data-until").replace(/-/g, ""))) n.hidden = true;
+    });
+    winter.querySelectorAll("[data-after]").forEach(function (n) {
+      n.hidden = !(ymd > Number(n.getAttribute("data-after").replace(/-/g, "")));
+    });
+  }
+
+  /* ── the film and the closing band: play while on screen, muted, for those who want motion ── */
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function play(video) { var p = video.play(); if (p && p.catch) p.catch(function () {}); }
+  var film = document.querySelector(".film-video");
+  var band = document.querySelector(".band-video");
+  var filmChosen = false;
+  if (film) film.loop = true;
+  if (!reduce && "IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        var v = e.target;
+        if (e.isIntersecting && e.intersectionRatio >= 0.45) {
+          if (v === film && filmChosen) return;
+          if (v.preload !== "auto") v.preload = "auto";
+          play(v);
+        } else if (!v.paused) {
+          v.pause();
+        }
+      });
+    }, { threshold: [0, 0.45] });
+    [film, band].forEach(function (v) { if (v) io.observe(v); });
+  }
+
+  /* The chapters are the film's title cards: a tap jumps there; the one playing fills its line. */
+  var chapters = [].slice.call(document.querySelectorAll(".chapter"));
+  if (film && chapters.length) {
+    chapters.forEach(function (c) {
+      c.addEventListener("click", function () {
+        film.currentTime = Number(c.getAttribute("data-start")) + 0.05;
+        if (film.preload !== "auto") film.preload = "auto";
+        play(film);
+      });
+    });
+    var markFrame = 0;
+    var mark = function () {
+      var t = film.currentTime;
+      chapters.forEach(function (c) {
+        var a = Number(c.getAttribute("data-start")), b = Number(c.getAttribute("data-end"));
+        var on = t >= a && t < b;
+        c.classList.toggle("is-on", on);
+        c.setAttribute("aria-current", on ? "true" : "false");
+        var bar = c.querySelector(".chapter-bar span");
+        if (bar) bar.style.width = on ? Math.min(100, ((t - a) / (b - a)) * 100).toFixed(1) + "%" : "0";
+      });
+      if (!film.paused) markFrame = requestAnimationFrame(mark);
+    };
+    film.addEventListener("play", function () { cancelAnimationFrame(markFrame); markFrame = requestAnimationFrame(mark); });
+    film.addEventListener("seeked", mark);
+    film.addEventListener("pause", mark);
+  }
+  /* Sound is the film's own score, and only ever on when asked for. A tap on the film pauses it. */
+  var sound = document.querySelector(".film-sound");
+  if (film && sound) {
+    var soundLabel = sound.querySelector(".film-sound-label");
+    sound.addEventListener("click", function () {
+      film.muted = !film.muted;
+      sound.setAttribute("aria-pressed", film.muted ? "false" : "true");
+      if (soundLabel) soundLabel.textContent = film.muted ? "Sound on" : "Sound off";
+      if (!film.muted) { if (film.preload !== "auto") film.preload = "auto"; play(film); }
+    });
+    film.addEventListener("click", function () {
+      filmChosen = true;
+      if (film.paused) play(film); else film.pause();
+    });
+  }
+
+  /* ── the calculator, on the app's own engine ── */
+  var form = document.getElementById("calc");
+  var out = {
+    time: document.getElementById("r-time"),
+    line: document.getElementById("r-line"),
+    curve: document.getElementById("r-curve"),
+    compare: document.getElementById("r-compare")
+  };
+  var NS = "http://www.w3.org/2000/svg";
+  function el(name, attrs, text) {
+    var n = document.createElementNS(NS, name);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  function drawCurve(dose, cutMin, bedMin, halfLife) {
+    var svg = out.curve, target = PAGE.targetMg;
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var W = 600, top = 28, bottom = 176, left = 6, right = 594;
+    var start = cutMin - 45, end = bedMin + 75;
+    var maxMg = Math.max(dose * 1.08, target * 1.9);
+    var x = function (m) { return left + ((m - start) / (end - start)) * (right - left); };
+    var y = function (mg) { return bottom - (mg / maxMg) * (bottom - top); };
+    var mgAt = function (m) { return m < cutMin ? 0 : dose * Math.pow(0.5, (m - cutMin) / 60 / halfLife); };
+
+    var d = "M " + x(start).toFixed(1) + " " + y(0).toFixed(1) + " L " + x(cutMin).toFixed(1) + " " + y(0).toFixed(1);
+    for (var m = cutMin; m <= end; m += 5) d += " L " + x(m).toFixed(1) + " " + y(mgAt(m)).toFixed(1);
+
+    var defs = el("defs", {});
+    var lg = el("linearGradient", { id: "rc-fill", x1: "0", y1: "0", x2: "0", y2: "1" });
+    lg.appendChild(el("stop", { offset: "0", "stop-color": "#FFE0A8", "stop-opacity": ".34" }));
+    lg.appendChild(el("stop", { offset: "1", "stop-color": "#FFE0A8", "stop-opacity": "0" }));
+    defs.appendChild(lg);
+    svg.appendChild(defs);
+
+    svg.appendChild(el("line", { x1: left, x2: right, y1: bottom, y2: bottom, stroke: "#AFC6D6", "stroke-opacity": ".35", "stroke-width": "1" }));
+    svg.appendChild(el("path", { d: d + " L " + x(end).toFixed(1) + " " + bottom + " L " + x(start).toFixed(1) + " " + bottom + " Z", fill: "url(#rc-fill)" }));
+    svg.appendChild(el("path", { d: d, fill: "none", stroke: "#FFE0A8", "stroke-width": "2.6", "stroke-linejoin": "round" }));
+
+    /* The bedtime budget, and bedtime itself. */
+    svg.appendChild(el("line", { x1: left, x2: right, y1: y(target), y2: y(target), stroke: "#AFC6D6", "stroke-dasharray": "5 5", "stroke-opacity": ".7" }));
+    svg.appendChild(el("text", { x: right, y: y(target) - 8, "text-anchor": "end", fill: "#AFC6D6", "font-size": "13" }, target + " mg"));
+    svg.appendChild(el("line", { x1: x(bedMin), x2: x(bedMin), y1: top - 6, y2: bottom, stroke: "#F6FAFD", "stroke-opacity": ".45", "stroke-dasharray": "2 4" }));
+    svg.appendChild(el("text", { x: x(bedMin), y: top - 12, "text-anchor": "middle", fill: "#F6FAFD", "font-size": "13" }, "Bed " + clockText(bedMin)));
+
+    svg.appendChild(el("circle", { cx: x(cutMin), cy: y(dose), r: "5", fill: "#FFE0A8" }));
+    svg.appendChild(el("text", { x: x(cutMin) + 10, y: y(dose) - 10, fill: "#FFE0A8", "font-size": "13" }, dose + " mg at " + clockText(cutMin)));
+    svg.appendChild(el("text", { x: x(cutMin), y: bottom + 22, "text-anchor": "middle", fill: "#AFC6D6", "font-size": "12" }, clockText(cutMin)));
+  }
+
+  function update() {
+    var bed = form.bed.value;
+    var sens = (form.querySelector('input[name="sens"]:checked') || {}).value || "normal";
+    var drink = PAGE.drinks.filter(function (x) { return x.id === form.drink.value; })[0] || PAGE.drinks[1];
+    var noon = new Date(); noon.setHours(12, 0, 0, 0);
+    var r = ENGINE.cutoff.computeCutoff({ bedtime: bed, sensitivity: sens, entries: [], nextDoseMg: drink.mg, now: noon });
+    var halfLife = PAGE.halfLife[sens];
+    var bedClock = Number(bed.slice(0, 2)) * 60 + Number(bed.slice(3));
+    var name = drink.name.toLowerCase();
+
+    if (r.exhausted) {
+      out.time.innerHTML = "None";
+      out.line.textContent = "A " + name + " is too much caffeine to clear by bedtime at any hour of the day. Try a smaller drink.";
+      while (out.curve.firstChild) out.curve.removeChild(out.curve.firstChild);
+      out.compare.textContent = "";
+      return;
+    }
+
+    var c = clock(r.minutes);
+    out.time.innerHTML = c.time + "<span>" + c.suffix + "</span>";
+    var bedMin = bedClock < r.minutes ? bedClock + 1440 : bedClock;
+    var lead = bedMin - r.minutes;
+    var leftAtBed = drink.mg * Math.pow(0.5, lead / 60 / halfLife);
+
+    if (leftAtBed < PAGE.targetMg - 1) {
+      out.line.textContent = "A " + name + " (" + drink.mg + " mg) is small enough to have up to an hour before bed, " + clockText(bedClock) + ".";
+    } else {
+      out.line.textContent = "A " + name + " (" + drink.mg + " mg) then leaves " + PAGE.targetMg + " mg or less in you at bedtime, " + clockText(bedClock) + ".";
+    }
+    drawCurve(drink.mg, r.minutes, bedMin, halfLife);
+
+    var later = r.minutes + 120;
+    if (bedMin - later >= 60 && leftAtBed >= PAGE.targetMg - 1) {
+      var still2 = Math.round(drink.mg * Math.pow(0.5, (bedMin - later) / 60 / halfLife));
+      out.compare.textContent = "Had at " + clockText(later) + ", the same drink would still leave " + still2 + " mg in you at bedtime.";
+    } else {
+      out.compare.textContent = "";
+    }
+  }
+  form.addEventListener("change", update);
+  form.addEventListener("submit", function (e) { e.preventDefault(); });
+  update();
+
+  /* ── Ask ARC, live: the app's questions, answered by its own logic on the calculator's inputs ── */
+  {{ASK_JS}}
+  var askRoot = document.getElementById("ask");
+  var sheet = askRoot && askRoot.querySelector(".ll-asheet");
+  if (sheet) {
+    var ASK = makeAsk(ENGINE, PAGE.ask.T, clockText);
+    var fg = sheet.getAttribute("data-fg") || "#FDF6EC";
+    var thread = sheet.querySelector(".ll-athread");
+    var chipBox = sheet.querySelector(".ll-achips");
+    var nextLabel = sheet.querySelector(".ll-anext");
+    var asked = ["how"];
+    var node = function (tag, cls, html) {
+      var n = document.createElement(tag);
+      n.className = cls;
+      if (html != null) n.innerHTML = html;
+      n.style.color = fg;
+      return n;
+    };
+    var askInput = function () {
+      var drink = PAGE.drinks.filter(function (x) { return x.id === form.drink.value; })[0] || PAGE.drinks[1];
+      var at = new Date();
+      at.setHours(Math.floor(PAGE.ask.now / 60), PAGE.ask.now % 60, 0, 0);
+      return {
+        bed: form.bed.value,
+        sens: (form.querySelector('input[name="sens"]:checked') || {}).value || "normal",
+        dose: drink.mg, now: at, action: PAGE.ask.action
+      };
+    };
+    /* The answers are the app's locale strings, whose one markup is <b> around the key figure. */
+    var renderAsk = function (fresh) {
+      var o = askInput();
+      thread.innerHTML = "";
+      asked.forEach(function (id) {
+        var turn = node("div", "ll-aturn" + (id === fresh ? " ask-new" : ""));
+        turn.appendChild(node("div", "ll-aq", ASK.question(id, o)));
+        ASK.answer(id, o).forEach(function (a, i) {
+          var b = node("div", "ll-aa", a);
+          if (id === fresh) b.style.setProperty("--d", (0.38 + i * 0.42) + "s");
+          turn.appendChild(b);
+        });
+        thread.appendChild(turn);
+      });
+      var next = ASK.offered(asked);
+      chipBox.innerHTML = "";
+      next.forEach(function (id) {
+        var chip = node("button", "ll-achip", ASK.question(id, o));
+        chip.type = "button";
+        chip.setAttribute("data-ask", id);
+        chipBox.appendChild(chip);
+      });
+      chipBox.hidden = nextLabel.hidden = !next.length;
+      if (fresh) thread.scrollTo({ top: thread.scrollHeight, behavior: reduce ? "auto" : "smooth" });
+    };
+    chipBox.addEventListener("click", function (e) {
+      var chip = e.target.closest ? e.target.closest("[data-ask]") : null;
+      if (!chip) return;
+      asked.push(chip.getAttribute("data-ask"));
+      renderAsk(chip.getAttribute("data-ask"));
+    });
+    /* Done closes the sheet in the app; here it starts the conversation again. */
+    var doneDiv = sheet.querySelector(".ll-adone");
+    if (doneDiv) {
+      var done = node("button", doneDiv.className, doneDiv.innerHTML);
+      done.type = "button";
+      doneDiv.parentNode.replaceChild(done, doneDiv);
+      done.addEventListener("click", function () { asked = ["how"]; renderAsk("how"); });
+    }
+    form.addEventListener("change", function () { renderAsk(null); });
+    renderAsk(null);
+  }
+})();
+</script>
+<!--/BODY-->

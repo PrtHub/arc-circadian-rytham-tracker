@@ -14,7 +14,9 @@
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "indexnow": "node scripts/ping-indexnow.mjs",
     "verify:sitemaps": "node scripts/verify-sitemaps.mjs",
-    "check:sentence": "node --experimental-strip-types --no-warnings scripts/check-sentence-api.mjs"
+    "check:sentence": "node --experimental-strip-types --no-warnings scripts/check-sentence-api.mjs",
+    "landing": "node scripts/landing/build.js",
+    "landing:check": "node scripts/landing/build.js --check"
   },
   "dependencies": {
     "@types/qrcode": "^1.5.6",

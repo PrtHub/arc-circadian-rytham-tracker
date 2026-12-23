@@ -44,3 +44,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# landing page build output (the page itself is written into components/, app/ and public/)
+/scripts/landing/dist/

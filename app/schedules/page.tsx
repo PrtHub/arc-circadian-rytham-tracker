@@ -65,7 +65,7 @@ export default function SchedulesIndexPage() {
       <div className="absolute top-[-20%] left-[-10%] w-[600px] h-[600px] rounded-full bg-(--accent)/10 blur-[150px] pointer-events-none -z-10" />
       <div className="absolute bottom-[20%] right-[-10%] w-[500px] h-[500px] rounded-full bg-(--accent)/5 blur-[120px] pointer-events-none -z-10" />
 
-      <ContentNav backHref="/" backLabel="Home" />
+      <ContentNav />
 
       <main className="max-w-6xl mx-auto px-6 py-12 relative">
         <Breadcrumbs items={[{ name: "Schedules" }]} />

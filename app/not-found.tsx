@@ -21,7 +21,7 @@ const PLACES = [
 export default function NotFound() {
   return (
     <>
-      <ContentNav backHref="/" backLabel="Home" />
+      <ContentNav />
       <main className="max-w-3xl mx-auto px-6 pt-24 pb-28">
         <p className="text-[15px] font-semibold text-(--mist)">404</p>
         <h1 className="font-serif text-[clamp(44px,6vw,76px)] leading-[0.98] tracking-[-0.028em] text-(--cream) mt-4">

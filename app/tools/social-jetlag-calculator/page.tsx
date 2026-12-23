@@ -71,7 +71,7 @@ export default function SocialJetlagPage() {
             "A free tool to estimate your social jetlag: the shift in mid-sleep between weekdays and weekends.",
         })}
       />
-      <ContentNav backHref="/tools" backLabel="All Tools" />
+      <ContentNav />
       <ToolBreadcrumbs title="Social Jetlag Calculator" />
       <SocialJetlagClient />
 

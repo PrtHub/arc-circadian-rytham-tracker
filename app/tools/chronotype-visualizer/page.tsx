@@ -70,7 +70,7 @@ export default function VisualizerPage() {
             "An interactive, illustrative view of how cortisol and melatonin timing shifts through the day for each chronotype.",
         })}
       />
-      <ContentNav backHref="/tools" backLabel="All Tools" />
+      <ContentNav />
       <ToolBreadcrumbs title="Chronotype Visualizer" />
       <VisualizerClient />
 

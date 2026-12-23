@@ -22,7 +22,8 @@ interface DrinkRow {
 // The earliest a "next drink" makes sense; a cutoff before this has effectively passed.
 const EARLIEST_DRINK = 5 * 60;
 
-// Decay of today's drinks, plus (dashed) what a next drink at the cutoff would add.
+// Today's drinks decaying to bedtime and, when a next drink still fits, that drink at
+// the cutoff landing on the 50 mg line: drawn as the homepage calculator draws its curve.
 function DecayChart({
   drinks,
   bed,
@@ -37,44 +38,69 @@ function DecayChart({
   nextMg: number;
 }) {
   const start = Math.min(bed - 60, ...drinks.map((d) => d.at), nextAt ?? bed) - 30;
+  const end = bed + 75;
   const withNext = nextAt !== null ? [...drinks, { mg: nextMg, at: nextAt }] : drinks;
   const times: number[] = [];
-  for (let t = start; t <= bed; t += 10) times.push(t);
-  const peak = Math.max(100, ...times.map((t) => mgAt(withNext, t, halfLife)));
-  const w = 300;
-  const h = 90;
-  const x = (t: number) => ((t - start) / (bed - start)) * w;
-  const y = (mg: number) => h - 6 - (mg / (peak * 1.1)) * (h - 12);
-  const path = (list: LoggedDrink[]) =>
-    "M" + times.map((t) => `${x(t).toFixed(1)},${y(mgAt(list, t, halfLife)).toFixed(1)}`).join(" L");
+  for (let t = start; t <= end; t += 10) times.push(t);
+  const peak = Math.max(SLEEP_SAFE_MG * 1.9, ...times.map((t) => mgAt(withNext, t, halfLife)) ) * 1.08;
+  const top = 36;
+  const bottom = 170;
+  const left = 6;
+  const right = 594;
+  const x = (t: number) => left + ((t - start) / (end - start)) * (right - left);
+  const y = (mg: number) => bottom - (mg / peak) * (bottom - top);
+  const line = (list: LoggedDrink[]) =>
+    "M" + times.map((t) => `${x(t).toFixed(1)} ${y(mgAt(list, t, halfLife)).toFixed(1)}`).join(" L");
+  const answer = line(withNext);
 
   return (
-    <div className="mt-6" data-nosnippet>
-      <svg
-        viewBox={`0 0 ${w} ${h}`}
-        className="w-full h-auto"
-        role="img"
-        aria-label="Caffeine in your system from your first drink to bedtime"
-      >
-        <line x1="0" x2={w} y1={y(SLEEP_SAFE_MG)} y2={y(SLEEP_SAFE_MG)} stroke="var(--aura-sleep)" strokeDasharray="3 3" strokeWidth="1" />
-        <text x="2" y={y(SLEEP_SAFE_MG) - 3} fill="var(--fg-muted)" fontSize="7">
-          {SLEEP_SAFE_MG} mg
+    <div data-nosnippet>
+      <svg className="r-curve" viewBox="0 0 600 210" role="img" aria-label="Caffeine in your system from your first drink to bedtime">
+        <defs>
+          <linearGradient id="cc-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#FFE0A8" stopOpacity=".3" />
+            <stop offset="1" stopColor="#FFE0A8" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <line x1={left} x2={right} y1={bottom} y2={bottom} stroke="#AFC6D6" strokeOpacity=".35" />
+        <path d={`${answer} L ${x(end).toFixed(1)} ${bottom} L ${x(start).toFixed(1)} ${bottom} Z`} fill="url(#cc-fill)" />
+        {nextAt !== null && <path d={line(drinks)} fill="none" stroke="#AFC6D6" strokeWidth="2" strokeLinejoin="round" />}
+        <path d={answer} fill="none" stroke="#FFE0A8" strokeWidth="2.6" strokeLinejoin="round" />
+        <line x1={left} x2={right} y1={y(SLEEP_SAFE_MG)} y2={y(SLEEP_SAFE_MG)} stroke="#AFC6D6" strokeDasharray="5 5" strokeOpacity=".7" />
+        <line x1={x(bed)} x2={x(bed)} y1={top - 6} y2={bottom} stroke="#F6FAFD" strokeOpacity=".45" strokeDasharray="2 4" />
+        <text x={x(bed) + 6} y={top - 14} textAnchor="end" fill="#F6FAFD" fontSize="17">
+          Bed {formatClock(bed)}
         </text>
         {nextAt !== null && (
-          <path d={path(withNext)} fill="none" stroke="var(--accent)" strokeOpacity="0.6" strokeWidth="1.6" strokeDasharray="4 3" />
+          <>
+            <circle cx={x(nextAt)} cy={y(mgAt(withNext, nextAt, halfLife))} r="5" fill="#FFE0A8" />
+            <text x={x(nextAt)} y={bottom + 26} textAnchor="middle" fill="#FFE0A8" fontSize="16">
+              {formatClock(nextAt)}
+            </text>
+          </>
         )}
-        <path d={path(drinks)} fill="none" stroke="var(--aura-crash)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+        <text x={left} y={bottom + 26} fill="#AFC6D6" fontSize="16">
+          {formatClock(start)}
+        </text>
       </svg>
-      <div className="flex justify-between text-[10px] font-mono text-(--fg-muted) mt-1">
-        <span>{formatClock(start)}</span>
-        <span>Bed · {formatClock(bed)}</span>
-      </div>
-      <div data-nosnippet>
-        <p className="text-[11px] text-(--fg-muted) mt-2">
-          Solid: caffeine from today&apos;s drinks.
-          {nextAt !== null && " Dashed: with one more drink at your cutoff, landing on the 50 mg line at bedtime."}
-        </p>
-      </div>
+      <ul className="r-key">
+        {nextAt !== null && drinks.length > 0 && (
+          <li>
+            <i style={{ color: "#AFC6D6" }} />
+            Today&apos;s drinks
+          </li>
+        )}
+        {nextAt !== null && (
+          <li style={{ color: "#FFE0A8" }}>
+            <i />
+            With your next drink at {formatClock(nextAt)}
+          </li>
+        )}
+        <li className="is-line">
+          <i />
+          {SLEEP_SAFE_MG} mg, the bedtime line
+        </li>
+      </ul>
     </div>
   );
 }
@@ -111,19 +137,25 @@ interface CaffeineCalculatorProps {
   initialMg?: number;
 }
 
+const CATEGORIES = ["Coffee", "Energy", "Tea", "Soda"] as const;
+const CUSTOM = "custom";
+
 export default function CaffeineCalculatorClient({ initialDrinkName, initialMg }: CaffeineCalculatorProps = {}) {
   const [targetSleep, setTargetSleep] = useState("23:00");
   const [drinkRows, setDrinkRows] = useState<DrinkRow[]>([
     { id: "d1", mg: initialMg ?? 95, time: "08:00" },
   ]);
   const [caffeineAmount, setCaffeineAmount] = useState(initialMg ?? 100);
-  const [selectedDrink, setSelectedDrink] = useState<string | null>(initialDrinkName ?? null);
-  const CalcHeading = initialDrinkName ? "h2" : "h1";
+  const [selectedDrink, setSelectedDrink] = useState<string>(initialDrinkName ?? CUSTOM);
   const [sensitivity, setSensitivity] = useState("normal");
-  const [searchTerm, setSearchTerm] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("All");
   const [copied, setCopied] = useState(false);
   const [shareCopied, setShareCopied] = useState(false);
+
+  // A drink page's own drink, if the list doesn't already have it.
+  const extra =
+    initialDrinkName && initialMg && !CAFFEINE_DB.some((d) => d.name === initialDrinkName)
+      ? [{ name: initialDrinkName, amount: initialMg, category: "This page" }]
+      : [];
 
   const halfLife = halfLifeFor(sensitivity);
 
@@ -153,11 +185,11 @@ export default function CaffeineCalculatorClient({ initialDrinkName, initialMg }
     setDrinkRows((rows) => [...rows, { id: `d${Date.now()}`, mg: caffeineAmount || 95, time: "12:00" }]);
   const removeRow = (id: string) => setDrinkRows((rows) => rows.filter((r) => r.id !== id));
 
-  const filteredDb = CAFFEINE_DB.filter((item) => {
-    const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory = selectedCategory === "All" || item.category === selectedCategory;
-    return matchesSearch && matchesCategory;
-  });
+  const pickDrink = (name: string) => {
+    setSelectedDrink(name);
+    const drink = [...extra, ...CAFFEINE_DB].find((d) => d.name === name);
+    if (drink) setCaffeineAmount(drink.amount);
+  };
 
   const copyEmbed = () => {
     navigator.clipboard
@@ -175,7 +207,7 @@ export default function CaffeineCalculatorClient({ initialDrinkName, initialMg }
       state === "ahead" && cutoff !== null
         ? `My last safe ${caffeineAmount} mg drink for a ${formatClock(bed)} bedtime is ${formatClock(cutoff)} (${halfLife}h half-life).`
         : state === "exhausted"
-          ? `Today's drinks already leave ${atBed} mg at my ${formatClock(bed)} bedtime—over the 50 mg sleep line.`
+          ? `Today's drinks already leave ${atBed} mg at my ${formatClock(bed)} bedtime, over the 50 mg sleep line.`
           : `Checked my caffeine half-life cutoff for a ${formatClock(bed)} bedtime (${halfLife}h half-life).`;
 
     const shareUrl = "https://arccircadian.com/tools/caffeine-calculator";
@@ -211,207 +243,169 @@ export default function CaffeineCalculatorClient({ initialDrinkName, initialMg }
     ? "Scan with your iPhone to log drinks in one tap and watch your caffeine decay below 50 mg before bed."
     : "Scan with your iPhone to get a live caffeine countdown that moves with every cup you log.";
 
+  // The answer, as the homepage shows it: a time in large serif figures, or a few words.
+  const [clock, period] = cutoffClock ? cutoffClock.split(" ") : [null, null];
+  const words =
+    state === "incomplete"
+      ? "Set a bedtime"
+      : state === "anytime"
+        ? "Anytime before bed"
+        : state === "passed"
+          ? "Already passed"
+          : state === "exhausted"
+            ? "Not tonight"
+            : null;
+
   return (
-    <main className="max-w-3xl mx-auto px-6 py-14 min-h-[70vh]">
-
-      <header className="mb-12">
-        {/* On a drink's own page that page has the h1; the calculator under it is a section. */}
-        <CalcHeading className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight mb-3 leading-tight">
-          Caffeine <span className="font-display italic font-normal text-accent text-3xl sm:text-4xl lg:text-[42px]">Half-Life &amp; Cutoff</span> Calculator
-        </CalcHeading>
-        <p className="text-(--fg-muted) text-sm sm:text-base leading-relaxed">
-          Caffeine&apos;s half-life ranges from about 4 to 7 hours depending on how fast you metabolise it. Add what you&apos;ve already drunk today to find the last time your next drink still leaves under 50 mg in your system at bedtime.
-        </p>
-      </header>
-
-      <div className="raised-card p-6 sm:p-10 mb-12 shadow-2xl">
-        <div className="grid sm:grid-cols-2 gap-8 mb-8">
-          <div>
-            <label htmlFor="caffeine-bedtime" className="block text-xs font-bold text-accent uppercase tracking-wider mb-2 font-mono">Target Bedtime</label>
+    <div className="tool-grid">
+      <div className="tool-form">
+        <div className="field-pair">
+          <div className="field">
+            <label htmlFor="caffeine-bedtime">Bedtime</label>
             <input
               id="caffeine-bedtime"
+              className="input"
               type="time"
               value={targetSleep}
               onChange={(e) => setTargetSleep(e.target.value)}
-              className="w-full sunken-card p-4 text-white focus:outline-none focus:border-accent transition-colors font-mono"
             />
           </div>
-          <div>
-            <label htmlFor="caffeine-mg" className="block text-xs font-bold text-accent uppercase tracking-wider mb-2 font-mono">Next Drink (mg)</label>
-            <input
-              id="caffeine-mg"
-              type="number"
-              value={caffeineAmount || ""}
-              onChange={(e) => {
-                setCaffeineAmount(Math.max(0, Number(e.target.value) || 0));
-                setSelectedDrink(null);
-              }}
-              className="w-full sunken-card p-4 text-white focus:outline-none focus:border-accent transition-colors font-mono"
-              placeholder="e.g. 100"
-              min="0"
-            />
-          </div>
-        </div>
-
-        <div>
-          <p id="caffeine-sensitivity-label" className="block text-xs font-bold text-accent uppercase tracking-wider mb-2 font-mono">Caffeine Sensitivity</p>
-          <div className="grid grid-cols-3 gap-2 font-mono" role="group" aria-labelledby="caffeine-sensitivity-label">
-            {CAFFEINE_SENSITIVITIES.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => setSensitivity(s.id)}
-                aria-pressed={sensitivity === s.id}
-                className={`px-3 py-3 rounded-xl text-xs font-bold transition-all flex flex-col items-center gap-0.5 ${sensitivity === s.id
-                    ? "bg-accent text-black"
-                    : "bg-white/5 border border-white/10 text-(--fg-muted) hover:text-white"
-                  }`}
-              >
-                <span>{s.label}</span>
-                <span className="text-[10px] font-normal opacity-80">{s.halfLife}h half-life</span>
-              </button>
-            ))}
-          </div>
-          <p className="text-[11px] text-(--fg-muted) mt-2">
-            Not sure? If an afternoon coffee keeps you up at night, pick Slow.
-          </p>
-        </div>
-
-        {/* Drinks already had today */}
-        <fieldset className="mt-8 pt-8 border-t border-white/10">
-          <legend className="text-lg font-bold text-white mb-1">Drinks so far today</legend>
-          <p className="text-xs text-(--fg-muted) mb-4">Earlier caffeine is still in your system and pulls your cutoff earlier.</p>
-          <div className="space-y-2">
-            {drinkRows.map((row, i) => (
-              <div key={row.id} className="flex items-end gap-2">
-                <div className="flex-1">
-                  <label
-                    htmlFor={`drink-mg-${row.id}`}
-                    className="block text-[10px] font-mono uppercase tracking-wider text-(--fg-muted) mb-1"
-                  >
-                    Drink {i + 1} (mg)
-                  </label>
-                  <input
-                    id={`drink-mg-${row.id}`}
-                    type="number"
-                    min="0"
-                    value={row.mg || ""}
-                    onChange={(e) => updateRow(row.id, { mg: Math.max(0, Number(e.target.value) || 0) })}
-                    className="w-full sunken-card px-3 py-2.5 text-white font-mono focus:outline-none focus:border-accent"
-                  />
-                </div>
-                <div className="flex-1">
-                  <label
-                    htmlFor={`drink-time-${row.id}`}
-                    className="block text-[10px] font-mono uppercase tracking-wider text-(--fg-muted) mb-1"
-                  >
-                    Time
-                  </label>
-                  <input
-                    id={`drink-time-${row.id}`}
-                    type="time"
-                    value={row.time}
-                    onChange={(e) => updateRow(row.id, { time: e.target.value })}
-                    className="w-full sunken-card px-3 py-2.5 text-white font-mono scheme-dark focus:outline-none focus:border-accent"
-                  />
-                </div>
-                <button
-                  type="button"
-                  onClick={() => removeRow(row.id)}
-                  aria-label={`Remove drink ${i + 1}`}
-                  className="shrink-0 h-11 px-3 rounded-xl bg-white/5 border border-white/10 text-(--fg-muted) hover:text-white"
-                >
-                  ✕
-                </button>
-              </div>
-            ))}
-          </div>
-          <button type="button" onClick={addRow} className="mt-3 text-xs font-mono font-bold text-accent hover:underline">
-            + Add a drink
-          </button>
-        </fieldset>
-
-        {/* Database Quick-Select */}
-        <div className="mt-8 pt-8 border-t border-white/10">
-          <h3 className="text-lg font-bold text-white mb-4">Pick your next drink</h3>
-
-          <div className="flex flex-col sm:flex-row gap-4 mb-6">
-            <input
-              type="text"
-              aria-label="Search drinks"
-              placeholder="Search drinks (e.g. Celsius, Starbucks)..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="flex-1 sunken-card px-4 py-3 text-sm text-white focus:outline-none focus:border-accent transition-colors"
-            />
-            <div className="flex flex-wrap gap-1.5 font-mono">
-              {["All", "Energy", "Coffee", "Tea", "Soda"].map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setSelectedCategory(cat)}
-                  aria-pressed={selectedCategory === cat}
-                  className={`px-3 py-2 rounded-xl text-xs font-bold transition-all ${selectedCategory === cat
-                      ? "bg-accent text-black"
-                      : "bg-white/5 border border-white/10 text-(--fg-muted) hover:text-white"
-                    }`}
-                >
-                  {cat}
-                </button>
-              ))}
+          <div className="field">
+            <label htmlFor="caffeine-mg">Next drink</label>
+            <div className="mg-input">
+              <input
+                id="caffeine-mg"
+                className="input"
+                type="number"
+                inputMode="numeric"
+                min="0"
+                value={caffeineAmount || ""}
+                onChange={(e) => {
+                  setCaffeineAmount(Math.max(0, Number(e.target.value) || 0));
+                  setSelectedDrink(CUSTOM);
+                }}
+                placeholder="100"
+              />
+              <span aria-hidden="true">mg</span>
             </div>
           </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-60 overflow-y-auto pr-2 custom-scrollbar">
-            {filteredDb.map((drink) => (
-              <button
-                key={drink.name}
-                type="button"
-                onClick={() => {
-                  setCaffeineAmount(drink.amount);
-                  setSelectedDrink(drink.name);
-                }}
-                aria-pressed={selectedDrink === drink.name}
-                className={`p-3 rounded-2xl border text-left transition-all flex flex-col justify-between ${selectedDrink === drink.name
-                    ? "border-accent bg-(--accent)/15 shadow-[0_0_15px_rgba(255,255,255,0.1)]"
-                    : "border-white/5 bg-white/5 hover:border-white/20"
-                  }`}
-              >
-                <span className="text-[10px] text-(--fg-muted) font-bold uppercase tracking-wider font-mono">{drink.category}</span>
-                <span className="text-sm font-bold text-white my-1 leading-snug">{drink.name}</span>
-                <span className="text-xs font-bold text-accent font-mono">{drink.amount} mg</span>
-              </button>
-            ))}
-            {filteredDb.length === 0 && (
-              <div className="col-span-full py-8 text-center text-(--fg-muted) text-sm">
-                No drinks found matching your search.
-              </div>
-            )}
-          </div>
         </div>
 
-        <div className="sunken-card border border-(--accent)/30 p-8 text-center relative overflow-hidden mt-8" aria-live="polite" data-nosnippet>
-          <div className="absolute top-0 left-0 w-full h-1 bg-linear-to-r from-transparent via-accent to-transparent opacity-50"></div>
-          <p className="text-(--fg-muted) text-xs font-bold uppercase tracking-widest mb-2 font-mono">
-            {state === "exhausted" ? "No drink of this size fits tonight" : `Last safe ${caffeineAmount || ""} mg drink`}
-          </p>
-          <div className="text-4xl sm:text-5xl font-black text-accent mb-3 font-mono">
-            {state === "incomplete" && "Set a bedtime and drink size"}
-            {state === "anytime" && "Anytime before bed"}
-            {state === "ahead" && cutoff !== null && formatClock(cutoff)}
-            {state === "passed" && cutoff !== null && `Passed (${formatClock(Math.max(cutoff, 0))})`}
-            {state === "exhausted" && "Not tonight"}
+        <div className="field">
+          <label htmlFor="caffeine-drink">Or pick the drink</label>
+          <select id="caffeine-drink" className="input" value={selectedDrink} onChange={(e) => pickDrink(e.target.value)}>
+            <option value={CUSTOM}>My own amount ({caffeineAmount || 0} mg)</option>
+            {extra.map((d) => (
+              <option key={d.name} value={d.name}>
+                {d.name}, {d.amount} mg
+              </option>
+            ))}
+            {CATEGORIES.map((cat) => (
+              <optgroup key={cat} label={cat}>
+                {CAFFEINE_DB.filter((d) => d.category === cat).map((d) => (
+                  <option key={d.name} value={d.name}>
+                    {d.name}, {d.amount} mg
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </div>
+
+        <fieldset className="field">
+          <legend>How fast you clear caffeine</legend>
+          <div className="opts">
+            {CAFFEINE_SENSITIVITIES.map((s) => (
+              <label className="opt" key={s.id}>
+                <input
+                  type="radio"
+                  name="caffeine-sensitivity"
+                  value={s.id}
+                  checked={sensitivity === s.id}
+                  onChange={() => setSensitivity(s.id)}
+                />
+                <span>
+                  <b>{s.label}</b>
+                  <small>{s.halfLife}-hour half-life</small>
+                </span>
+              </label>
+            ))}
           </div>
-          <p className="text-(--fg-muted) text-sm max-w-md mx-auto">
+          <p className="field-hint">Not sure? If an afternoon coffee keeps you up at night, pick Slow.</p>
+        </fieldset>
+
+        <fieldset className="field">
+          <legend>Drinks so far today</legend>
+          <p className="field-hint">Earlier caffeine is still in your system and pulls your cutoff earlier.</p>
+          {drinkRows.length > 0 && (
+            <div className="drink-row drink-head" aria-hidden="true">
+              <span>Caffeine</span>
+              <span>Time</span>
+            </div>
+          )}
+          <ul className="drink-rows">
+            {drinkRows.map((row, i) => (
+              <li key={row.id} className="drink-row">
+                <div className="mg-input">
+                  <input
+                    className="input"
+                    type="number"
+                    inputMode="numeric"
+                    min="0"
+                    aria-label={`Drink ${i + 1}, caffeine in mg`}
+                    value={row.mg || ""}
+                    onChange={(e) => updateRow(row.id, { mg: Math.max(0, Number(e.target.value) || 0) })}
+                  />
+                  <span aria-hidden="true">mg</span>
+                </div>
+                <input
+                  className="input"
+                  type="time"
+                  aria-label={`Drink ${i + 1}, time`}
+                  value={row.time}
+                  onChange={(e) => updateRow(row.id, { time: e.target.value })}
+                />
+                <button type="button" className="row-del" onClick={() => removeRow(row.id)} aria-label={`Remove drink ${i + 1}`}>
+                  <svg viewBox="0 0 14 14" aria-hidden="true">
+                    <path d="M2 2l10 10M12 2L2 12" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                  </svg>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <button type="button" className="add-link" onClick={addRow}>
+            Add a drink
+          </button>
+        </fieldset>
+      </div>
+
+      <div className="tool-result">
+        <output className="result" htmlFor="caffeine-bedtime caffeine-mg caffeine-drink" aria-live="polite" data-nosnippet>
+          <div className="r-label">
+            {state === "exhausted" ? "No drink of this size fits tonight" : `Last safe ${caffeineAmount || ""} mg drink`}
+          </div>
+          {words ? (
+            <div className="r-time is-words">{words}</div>
+          ) : (
+            <div className="r-time">
+              {clock}
+              <span>{period}</span>
+            </div>
+          )}
+          <p className="r-line">
             {state === "exhausted"
               ? `Today's drinks already leave about ${atBed} mg at bedtime, so any more caffeine keeps you over the 50 mg line.`
-              : state === "passed"
-                ? "For this drink size, the safe window closed earlier today. A smaller drink, or decaf, may still fit."
-                : "Calculated so that under 50 mg of caffeine is still circulating at bedtime, counting today's drinks."}
+              : state === "passed" && cutoff !== null
+                ? cutoff < EARLIEST_DRINK
+                  ? `Even first thing this morning, a ${caffeineAmount} mg drink would leave more than 50 mg at bedtime. A smaller drink, or decaf, may still fit.`
+                  : `A ${caffeineAmount} mg drink needed to be before ${formatClock(cutoff)}. A smaller drink, or decaf, may still fit.`
+                : state === "incomplete"
+                  ? "Add a bedtime and the size of your next drink."
+                  : "Leaves under 50 mg of caffeine in you at bedtime, counting what you've already had today."}
           </p>
           {atBed !== null && drinks.length > 0 && state !== "exhausted" && (
-            <p className="text-xs text-(--fg-muted) mt-3">
-              Today&apos;s drinks alone leave about <strong className="text-white">{atBed} mg</strong> at bedtime.
+            <p className="r-compare">
+              Today&apos;s drinks alone leave about {atBed} mg at bedtime.
             </p>
           )}
           {bed !== null && (drinks.length > 0 || state === "ahead") && (
@@ -424,49 +418,38 @@ export default function CaffeineCalculatorClient({ initialDrinkName, initialMg }
             />
           )}
           {bed !== null && state !== "incomplete" && (
-            <div className="mt-6 pt-5 border-t border-white/10 flex justify-center">
-              <button
-                type="button"
-                onClick={shareResult}
-                className="px-4 py-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-mono font-bold text-white transition-colors cursor-pointer"
-              >
-                {shareCopied ? "✓ Copied result link" : "Share my cutoff →"}
+            <div className="r-foot">
+              <span>{halfLife}-hour half-life, bedtime {formatClock(bed)}</span>
+              <button type="button" className="r-share" onClick={shareResult}>
+                {shareCopied ? "Copied the link" : "Share my cutoff"}
               </button>
             </div>
           )}
+        </output>
+
+        <div className="tool-cta">
+          <p>
+            <b>{ctaTitle}</b>{" "}
+            {cutoffClock
+              ? `It shifts the moment you log an earlier espresso or cold brew. ARC does that math in one tap, shows it as a live countdown, and warns you before a cup costs you tonight's deep sleep.`
+              : "ARC does the same math from every drink you log in one tap, moves your last safe coffee the moment you log a cup, and tells you plainly when no cup fits any more."}
+          </p>
+          <AppStoreButton location="tool_caffeine_calculator" qrHeadline={qrHeadline} qrSubtitle={qrSubtitle} />
         </div>
       </div>
 
-      <div className="raised-card p-8 text-center border-(--accent)/30">
-        <h2 className="text-2xl font-bold mb-4 text-accent">{ctaTitle}</h2>
-        <p className="text-(--fg-muted) mb-6 max-w-lg mx-auto">
-          {cutoffClock
-            ? `Your ${cutoffClock} cutoff shifts the moment you log an earlier espresso or cold brew. ARC does that math automatically in one tap, shows it as a live countdown, and warns you before a cup ruins tonight's deep sleep.`
-            : "Here you type your drinks in. ARC does the same math from every drink you log in one tap, moves your last safe coffee the moment you log a cup, shows it as a live countdown, and tells you plainly when no cup fits any more."}
-        </p>
-        <AppStoreButton
-          size="lg"
-          location="tool_caffeine_calculator"
-          qrHeadline={qrHeadline}
-          qrSubtitle={qrSubtitle}
-        />
+      <div className="tool-more">
+        <details className="embed">
+          <summary>Embed this calculator on your site</summary>
+          <p>Bloggers and health coaches: paste this where you want the calculator to appear.</p>
+          <div className="snippet">
+            <pre>{EMBED_SNIPPET}</pre>
+            <button type="button" onClick={copyEmbed}>
+              {copied ? "Copied" : "Copy"}
+            </button>
+          </div>
+        </details>
       </div>
-      <div className="mt-12 raised-card p-6">
-        <h3 className="text-lg font-bold mb-2 text-white">Embed this calculator on your site</h3>
-        <p className="text-(--fg-muted) text-sm mb-4">Are you a blogger or health coach? Copy the code below to add this tool to your website and help your readers protect their sleep.</p>
-        <div className="relative">
-          <pre className="bg-black/60 text-(--fg-muted) p-4 pr-20 rounded-xl text-xs overflow-x-auto border border-white/5 font-mono">
-            {EMBED_SNIPPET}
-          </pre>
-          <button
-            type="button"
-            onClick={copyEmbed}
-            className="absolute top-2 right-2 text-xs bg-accent text-black font-bold py-1.5 px-3 rounded-lg hover:bg-white transition-colors font-mono"
-          >
-            {copied ? "Copied" : "Copy"}
-          </button>
-        </div>
-      </div>
-    </main>
+    </div>
   );
 }

@@ -73,7 +73,7 @@ export default function DaylightSavingPlannerPage() {
             "A free planner that finds the next clock change for your region and shifts your sleep gradually beforehand, with light and caffeine timing.",
         })}
       />
-      <ContentNav backHref="/tools" backLabel="All Tools" />
+      <ContentNav />
       <ToolBreadcrumbs title="Daylight Saving Time Planner" />
       <DaylightSavingPlannerClient />
 

@@ -71,7 +71,7 @@ export default function ChronotypeCompatibilityPage() {
             "Compare two chronotypes: typical bedtime and wake-time gaps, shared awake hours, and practical tips for sharing a bedroom.",
         })}
       />
-      <ContentNav backHref="/tools" backLabel="All Tools" />
+      <ContentNav />
       <ToolBreadcrumbs title="Chronotype Compatibility" />
       <ChronotypeCompatibilityClient />
 

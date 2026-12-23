@@ -111,7 +111,7 @@ export default function DolphinWorking9To5Page() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdFaq) }}
       />
 
-      <ContentNav backHref="/chronotype/dolphin" backLabel="Dolphin Chronotype" />
+      <ContentNav />
 
       <div className="max-w-4xl mx-auto px-6 pt-6 -mb-6">
         <Breadcrumbs

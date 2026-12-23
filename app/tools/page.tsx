@@ -161,7 +161,7 @@ export default function ToolsIndex() {
       <div className="absolute bottom-[20%] right-[-10%] w-125 h-125 rounded-full bg-(--accent)/5 blur-[120px] pointer-events-none -z-10" />
 
       {/* Focused Hub Header (Left: Brand Logo, Right: Back to Home) */}
-      <ContentNav backHref="/" backLabel="Home" />
+      <ContentNav />
 
       <main className="max-w-7xl mx-auto px-6 py-14 min-h-[70vh] relative">
         <Breadcrumbs items={[{ name: "Tools" }]} />

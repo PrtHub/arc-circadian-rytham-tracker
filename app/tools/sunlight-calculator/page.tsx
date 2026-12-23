@@ -88,7 +88,7 @@ export default function SunlightCalculatorPage() {
             "A free clinical tool to estimate required outdoor exposure duration based on sunrise time, cloud cover, and retinal lux requirements.",
         })}
       />
-      <ContentNav backHref="/tools" backLabel="All Tools" />
+      <ContentNav />
       <ToolBreadcrumbs title="Morning Sunlight Calculator" />
       <SunlightCalculatorClient />
 

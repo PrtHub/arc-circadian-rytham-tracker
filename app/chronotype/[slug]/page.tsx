@@ -135,7 +135,7 @@ export default async function ChronotypePage(props: Props) {
         <div className="absolute bottom-[20%] right-[-10%] w-125 h-125 rounded-full bg-(--accent)/5 blur-[120px] pointer-events-none -z-10" />
 
         {/* Focused Content Header */}
-        <ContentNav backHref="/#chronotypes" backLabel="Chronotypes" />
+        <ContentNav />
         <main className="max-w-4xl mx-auto py-14 px-6 relative" data-sky={chronotype.slug}>
           <Breadcrumbs
             items={[

@@ -58,7 +58,7 @@ export function SchedulePage({ data }: { data: DailyScheduleData }) {
       <div className="absolute top-[40%] right-[-10%] w-[500px] h-[500px] rounded-full bg-(--accent)/5 blur-[120px] pointer-events-none -z-10" />
 
       {/* Header Navigation */}
-      <ContentNav backHref="/schedules" backLabel="All Schedules" />
+      <ContentNav />
 
       <main className="max-w-5xl mx-auto px-6 py-12 relative">
         <Breadcrumbs

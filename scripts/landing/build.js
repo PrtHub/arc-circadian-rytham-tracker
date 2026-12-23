@@ -6,8 +6,9 @@
  *   npm run landing:shots          → also the social card and full-page shots, from a
  *                                    running site (default http://localhost:3000)
  *
- * The page is React: components/landing/*.tsx, styled by app/landing.css. This
- * build writes only what the app states, into components/landing/generated/
+ * The page is React: components/landing/*.tsx, styled by app/landing.css and the
+ * site's shared app/site.css. This build writes only what the app states, into
+ * components/landing/generated/
  * (see scripts/landing/README.md). It reads the app repo (ARC_APP, default
  * D:/apps/chrono next to this one): the App Store generator's screens, the
  * locales, the engine.
@@ -552,19 +553,20 @@ if (JSON.stringify(DATA).match(/‹[\w.]+›/)) fail("a string rendered a missin
  * The first build named the day's scenes `.moment`, which the screens use for
  * the full-screen moment sheet (`position:absolute; inset:0`), and all five
  * scenes landed on top of the hero. So: every class the page's components use
- * must be styled by app/landing.css or by the screens, and no class styled in
- * app/landing.css may be one the screens style. `.phone`, `.screen` and `.pop`
+ * must be styled by app/landing.css, app/site.css or the screens, and no class
+ * styled in either stylesheet may be one the screens style. `.phone`, `.screen` and `.pop`
  * are restyled on purpose, scoped under `.device`.
  */
 const classSet = (css) => new Set(
   [...css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/url\([^)]*\)/g, "").matchAll(/\.([a-zA-Z][\w-]*)/g)].map((m) => m[1]),
 );
-const pageCssFile = path.join(SITE, "app", "landing.css");
-const ours = classSet(fs.readFileSync(pageCssFile, "utf8"));
+/* The page's own stylesheet, and the site's shared one (header, footer, calculator, FAQ, closing). */
+const pageCssFiles = ["landing.css", "site.css"].map((f) => path.join(SITE, "app", f));
+const ours = new Set(pageCssFiles.flatMap((f) => [...classSet(fs.readFileSync(f, "utf8"))]));
 const theirs = classSet(PHONE_CSS);
 const RESTYLED = new Set(["phone", "screen", "pop"]);
 const clash = [...ours].filter((c) => theirs.has(c) && !RESTYLED.has(c));
-if (clash.length) fail("app/landing.css styles classes the app screens style too: " + clash.join(", "));
+if (clash.length) fail("app/landing.css or app/site.css styles classes the app screens style too: " + clash.join(", "));
 /* Class names in the components: the string parts of every className="…" and className={…}. */
 const used = new Map();
 for (const f of fs.readdirSync(LANDING).filter((f) => f.endsWith(".tsx"))) {

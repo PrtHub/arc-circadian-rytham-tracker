@@ -39,7 +39,7 @@ export default function SiteMapPage() {
 
   return (
     <div className="text-[#FDF6EC] min-h-screen relative overflow-hidden">
-      <ContentNav backHref="/" backLabel="Home" />
+      <ContentNav />
 
       <main className="max-w-6xl mx-auto px-6 py-14 relative">
         <Breadcrumbs items={[{ name: "Site Map" }]} />

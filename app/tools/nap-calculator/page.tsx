@@ -73,7 +73,7 @@ export default function NapCalculatorPage() {
             "A free tool that estimates your afternoon dip from your wake time and suggests when to nap, how long, and when to set the alarm.",
         })}
       />
-      <ContentNav backHref="/tools" backLabel="All Tools" />
+      <ContentNav />
       <ToolBreadcrumbs title="Nap Calculator" />
       <NapCalculatorClient />
 

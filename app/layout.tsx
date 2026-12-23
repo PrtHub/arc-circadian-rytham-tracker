@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
+import "./site.css";
 import { MixpanelTracker } from "@/components/MixpanelTracker";
 
 const geistSans = Geist({

@@ -73,7 +73,7 @@ export default function SleepCycleCalculatorPage() {
             "Estimate the best bedtimes and wake-up times based on roughly 90-minute sleep cycles and a 15-minute buffer to fall asleep.",
         })}
       />
-      <ContentNav backHref="/tools" backLabel="All Tools" />
+      <ContentNav />
       <main className="py-14">
         <ToolBreadcrumbs title="Sleep Cycle Calculator" />
         <SleepCycleCalculatorClient />

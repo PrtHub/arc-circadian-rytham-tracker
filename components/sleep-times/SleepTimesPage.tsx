@@ -143,7 +143,7 @@ export function SleepTimesPage({ mode, minutes }: { mode: SleepTimesMode; minute
 
   return (
     <div className="text-white min-h-screen">
-      <ContentNav backHref="/tools/sleep-cycle-calculator" backLabel="Sleep Calculator" />
+      <ContentNav />
 
       <main className="max-w-3xl mx-auto px-6 py-14">
         <Breadcrumbs

@@ -15,7 +15,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://arccircadian.com";
 
 export function Breadcrumbs({
   items,
-  className = "mb-6",
+  className = "",
   hideJsonLd = false,
 }: BreadcrumbsProps) {
   // Always include Home as first item if not explicitly provided
@@ -52,32 +52,16 @@ export function Breadcrumbs({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       )}
-      <nav aria-label="Breadcrumb" className={className}>
-        <ol className="flex items-center flex-wrap gap-1.5 sm:gap-2 text-xs font-mono text-zinc-400">
+      <nav aria-label="Breadcrumb" className={`crumbs ${className}`.trim()}>
+        <ol>
           {allItems.map((item, index) => {
             const isLast = index === allItems.length - 1;
-
             return (
-              <li key={index} className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-                {index > 0 && (
-                  <span className="text-zinc-600 select-none" aria-hidden="true">
-                    /
-                  </span>
-                )}
+              <li key={index}>
                 {isLast || !item.href ? (
-                  <span
-                    className="text-accent truncate font-semibold max-w-[220px] sm:max-w-md"
-                    aria-current="page"
-                  >
-                    {item.name}
-                  </span>
+                  <span aria-current="page">{item.name}</span>
                 ) : (
-                  <Link
-                    href={item.href}
-                    className="hover:text-white transition-colors truncate max-w-[160px] sm:max-w-none"
-                  >
-                    {item.name}
-                  </Link>
+                  <Link href={item.href}>{item.name}</Link>
                 )}
               </li>
             );

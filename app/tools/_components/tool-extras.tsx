@@ -14,8 +14,9 @@ export function ToolBreadcrumbs({
     { name: title },
   ];
 
+  // For tool pages still on the old layout; restyled pages put the trail in their PageHead.
   return (
-    <div className="max-w-4xl mx-auto px-6 pt-6 -mb-4">
+    <div className="wrap crumbs-row">
       <Breadcrumbs items={breadcrumbItems} />
     </div>
   );
@@ -101,7 +102,7 @@ export function toolAppJsonLd({
   };
 }
 
-export function ToolFaqSection({ faqs }: { faqs: ToolFaq[] }) {
+export function ToolFaqSection({ faqs, title = "Common questions" }: { faqs: ToolFaq[]; title?: string }) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -113,41 +114,45 @@ export function ToolFaqSection({ faqs }: { faqs: ToolFaq[] }) {
   };
 
   return (
-    <section className="max-w-3xl mx-auto px-6 pb-12">
+    <section className="sec" aria-labelledby="tool-faq">
       <JsonLd data={jsonLd} />
-      <h2 className="text-3xl font-black mb-6 tracking-tighter text-white">
-        Frequently asked questions
-      </h2>
-      <div className="space-y-4">
-        {faqs.map((f) => (
-          <div key={f.q} className="raised-card p-6">
-            <h3 className="text-lg font-bold text-white mb-2">{f.q}</h3>
-            <p className="text-(--fg-muted) text-sm sm:text-base leading-relaxed">
-              {f.a}
-            </p>
-          </div>
-        ))}
+      <div className="wrap sec-split">
+        <div className="sec-head">
+          <h2 id="tool-faq">{title}</h2>
+        </div>
+        <div className="faq-list">
+          {faqs.map((f) => (
+            <details key={f.q}>
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
       </div>
     </section>
   );
 }
 
-export function RelatedReading({ links }: { links: RelatedLink[] }) {
+export function RelatedReading({ links, title = "Related reading" }: { links: RelatedLink[]; title?: string }) {
   return (
-    <section className="max-w-3xl mx-auto px-6 pb-16">
-      <h2 className="text-2xl font-black mb-4 tracking-tight text-white">
-        Related reading
-      </h2>
-      <ul className="space-y-3">
-        {links.map((l) => (
-          <li key={l.href} className="text-sm sm:text-base leading-relaxed">
-            <Link href={l.href} className="text-accent font-semibold hover:underline">
-              {l.label}
-            </Link>
-            {l.note && <span className="text-(--fg-muted)">: {l.note}</span>}
-          </li>
-        ))}
-      </ul>
+    <section className="sec" aria-labelledby="tool-related">
+      <div className="wrap sec-split">
+        <div className="sec-head">
+          <h2 id="tool-related">{title}</h2>
+        </div>
+        <ul className="link-list">
+          {links.map((l) => (
+            <li key={l.href}>
+              <Link href={l.href}>
+                <span>
+                  <b>{l.label}</b>
+                  {l.note && <span className="link-note">{l.note.charAt(0).toUpperCase() + l.note.slice(1)}</span>}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }
@@ -159,8 +164,6 @@ export function EducationalNote({
   text?: string;
 }) {
   return (
-    <p className="mt-6 text-sm text-(--fg-muted) leading-relaxed border-l-2 border-(--accent)/40 pl-3">
-      {text}
-    </p>
+    <p className="edu-note">{text}</p>
   );
 }

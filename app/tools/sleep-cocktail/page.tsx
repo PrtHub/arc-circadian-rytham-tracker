@@ -70,7 +70,7 @@ export default function SleepCocktailPage() {
             "An educational lookup of the sleep supplements and doses Andrew Huberman has described, with timing, evidence notes and safety guidance.",
         })}
       />
-      <ContentNav backHref="/tools" backLabel="All Tools" />
+      <ContentNav />
       <ToolBreadcrumbs title="Sleep Cocktail Builder" />
       <SleepCocktailClient />
 

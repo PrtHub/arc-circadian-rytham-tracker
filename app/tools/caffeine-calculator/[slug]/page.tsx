@@ -131,7 +131,7 @@ export default async function DrinkCaffeinePage(props: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdFaq) }}
       />
-      <ContentNav backHref="/tools/caffeine-calculator" backLabel="Caffeine Calculator" />
+      <ContentNav />
 
       <main className="max-w-4xl mx-auto px-6 py-12">
         <Breadcrumbs

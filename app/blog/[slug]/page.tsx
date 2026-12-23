@@ -5,9 +5,9 @@ import { extractHeadings, parseBlocks, readTime } from "@/lib/article";
 import { relatedFor, toolsFor, topicFor } from "@/lib/content-topics";
 import { ContentNav } from "@/components/ContentNav";
 import { Footer } from "@/components/Footer";
-import { CalculativeAppCallout } from "@/components/CalculativeAppCallout";
+import { AppClosing } from "@/components/AppClosing";
+import { PageHead } from "@/components/PageHead";
 import { ArticleBody } from "@/components/article/ArticleBody";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
 import {
   InArticleCta,
   RelatedReading,
@@ -80,45 +80,33 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
   };
 
+  const published = new Date(`${post.date}T12:00:00Z`).toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+
   return (
-    <div className="text-white min-h-screen relative overflow-hidden">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
 
-      {/* Decorative Radial Glowing Blobs */}
-      <div className="absolute top-[-20%] left-[-10%] w-150 h-150 rounded-full bg-(--accent)/10 blur-[150px] pointer-events-none -z-10" />
-      <div className="absolute bottom-[20%] right-[-10%] w-125 h-125 rounded-full bg-(--accent)/5 blur-[120px] pointer-events-none -z-10" />
+      <ContentNav />
 
-      <ContentNav backHref="/blog" backLabel="All Posts" />
-
-      <main className="max-w-6xl mx-auto px-6 py-14 relative">
-        <Breadcrumbs
-          items={[
-            { name: "Blog", href: "/blog" },
-            { name: post.title },
-          ]}
+      <main>
+        <PageHead
+          crumbs={[{ name: "Blog", href: "/blog" }, { name: post.title }]}
+          kicker={post.category}
+          title={post.title}
+          lede={post.excerpt}
+          meta={[`${readTime(post.content)} read`, <time key="d" dateTime={post.date}>{published}</time>, "ARC Scientific Team"]}
         />
 
-        <header className="mb-14 max-w-4xl">
-          <div className="flex flex-wrap items-center gap-3 mb-6 text-xs font-bold tracking-widest text-accent uppercase font-mono">
-            <span className="px-3 py-1 rounded-full border border-(--accent)/20 bg-(--accent)/10">
-              {post.category}
-            </span>
-            <span className="w-1 h-1 rounded-full bg-zinc-800" />
-            <span className="text-(--fg-muted)">{readTime(post.content)} read</span>
-            <span className="w-1 h-1 rounded-full bg-zinc-800" />
-            <span className="text-(--fg-muted)">Published {post.date}</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight mb-4 leading-snug">
-            {post.title}
-          </h1>
-          <p className="text-(--fg-muted) text-sm sm:text-base leading-relaxed">{post.excerpt}</p>
-        </header>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          <article className="lg:col-span-8 space-y-6 text-(--fg) text-sm sm:text-base leading-relaxed">
+        <div className="wrap article-grid">
+          <article>
             <ArticleBody
               blocks={blocks}
               insert={<InArticleCta topic={topic} location={`blog_${post.slug}_inline`} />}
@@ -126,43 +114,24 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
             <RelatedReading items={relatedFor(`/blog/${post.slug}`, topic)} />
 
-            <CalculativeAppCallout
-              variant="banner"
-              badge="ARC for iPhone"
-              title="Stop guessing. ARC works out your day."
-              description="One sentence explaining why you feel like this right now, one thing worth doing about it, and the rest of your day as a plan. Built from what you log, not a generic routine."
-              featureBullets={[
-                "Last safe coffee, recalculated with every cup",
-                "20-minute light timer from your real sunrise",
-                "Learns when your afternoon dip really lands",
-              ]}
-              location={`blog_${post.slug}_bottom_banner`}
-            />
-
-            <div className="pt-8 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 font-mono text-xs text-(--fg-muted)">
-              <div>
-                <span className="font-black uppercase tracking-widest block mb-1 opacity-70">Editor &amp; Review</span>
-                <span className="text-white font-bold">ARC Scientific Team</span>
-              </div>
-              <div>
-                <span className="font-black uppercase tracking-widest block mb-1 opacity-70">Date Published</span>
-                <span className="text-white font-bold">{post.date}</span>
-              </div>
-              <Link href="/blog" className="text-accent hover:underline font-bold">
-                ← Browse all {blogPosts.length} articles
-              </Link>
-            </div>
+            <p className="article-foot">
+              Written and reviewed by the ARC Scientific Team, published {published}.{" "}
+              <Link href="/blog">All {blogPosts.length} articles</Link>
+            </p>
           </article>
 
-          <aside className="lg:col-span-4 space-y-8 lg:sticky lg:top-24">
-            <TableOfContents headings={headings} label="Article sections" />
-
+          <aside className="rail">
+            <TableOfContents headings={headings} />
             <ToolLinks tools={toolsFor(topic)} />
           </aside>
         </div>
       </main>
 
+      <AppClosing
+        line="ARC tells you why you feel like this right now, and times the rest of your day around it."
+        location={`blog_${post.slug}_bottom_banner`}
+      />
       <Footer />
-    </div>
+    </>
   );
 }

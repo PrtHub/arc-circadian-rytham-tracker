@@ -66,7 +66,7 @@ export default function JetlagPlannerPage() {
             "Calculate the time zone shift between two cities and get daily seek-light, avoid-light, sleep and last-coffee times, shifting about an hour a day.",
         })}
       />
-      <ContentNav backHref="/tools" backLabel="All Tools" />
+      <ContentNav />
       <ToolBreadcrumbs title="Jet Lag Planner" />
       <JetlagPlannerClient />
 

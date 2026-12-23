@@ -106,7 +106,7 @@ export default async function GuideDetailPage({ params }: { params: Promise<{ sl
 
       <div className="absolute top-[-20%] left-[-10%] w-150 h-150 rounded-full bg-(--accent)/10 blur-[150px] pointer-events-none -z-10" />
 
-      <ContentNav backHref="/guides" backLabel="All Guides" />
+      <ContentNav />
 
       <main className="max-w-6xl mx-auto px-6 py-14 relative">
         <Breadcrumbs

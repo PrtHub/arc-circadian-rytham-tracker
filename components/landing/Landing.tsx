@@ -6,7 +6,7 @@ import { Faq } from "./Faq";
 import { FilmDialog, FilmProvider } from "./Film";
 import { DATA } from "./generated/data";
 import { Hero } from "./Hero";
-import { LandingFooter } from "./LandingFooter";
+import { Footer } from "@/components/Footer";
 import { LandingHeader } from "./LandingHeader";
 import { StoreProvider } from "./StoreLink";
 import { Winter } from "./Winter";
@@ -36,7 +36,7 @@ export function Landing() {
             <Faq />
             <Closing />
           </main>
-          <LandingFooter />
+          <Footer />
         </FilmProvider>
       </div>
     </StoreProvider>

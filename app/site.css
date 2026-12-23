@@ -1,0 +1,315 @@
+/*
+ * The site's shared design: the homepage's language, for every page.
+ *
+ * Night ground, cream headings in Instrument Serif, mist for anything secondary,
+ * hairlines instead of boxes, sentence-case labels, one cream button. No monospace,
+ * no spaced capitals, no glows, no emoji. The result gradient is kept for tool
+ * results, the one place a number is the point of the page.
+ *
+ * The homepage (app/landing.css) uses these same classes for its header, footer,
+ * calculator, FAQ and closing band, so a change here changes both. The landing build
+ * (scripts/landing/build.js) checks that no class here is one the app screens style:
+ * stay clear of phone, screen, pad, island, status, sys, pop, ll, left and right.
+ */
+
+/* ── layout ── */
+.wrap{max-width:1200px;margin-inline:auto;padding-left:var(--gutter-l);padding-right:var(--gutter-r)}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* Section labels are sentence case, like the app's own. */
+.kicker{display:flex;align-items:center;gap:10px;margin:0 0 18px;font-size:15px;font-weight:600;line-height:1.3;letter-spacing:normal;text-transform:none;color:var(--mist)}
+.kicker .dot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:none}
+.lede{font-size:clamp(18px,1.5vw,21px);line-height:1.5;color:#EEE6EE;max-width:31em;margin:30px 0 38px}
+.ctas{display:flex;flex-wrap:wrap;gap:16px 18px;align-items:center}
+.fine{color:var(--mist);font-size:13.5px;line-height:1.55;max-width:62em;margin:22px 0 0}
+.fine a{color:var(--cream)}
+
+/* ── header ── */
+.top{position:sticky;top:0;z-index:50;
+  background:rgba(7,10,24,.85);-webkit-backdrop-filter:saturate(1.4) blur(16px);backdrop-filter:saturate(1.4) blur(16px);
+  border-bottom:1px solid rgba(253,246,236,.08);
+  -webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0);
+  -webkit-backface-visibility:hidden;backface-visibility:hidden}
+.top .wrap{display:flex;align-items:center;gap:28px;height:64px}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--cream);
+  font-family:var(--display);font-size:27px;letter-spacing:.02em;line-height:1}
+.brand img{width:30px;height:30px;border-radius:8px;display:block}
+.nav{display:flex;gap:24px;margin-left:auto}
+.nav a{color:var(--mist);text-decoration:none;font-size:14.5px}
+.nav a:hover,.nav a[aria-current]{color:var(--cream)}
+.top .btn-store{padding:9px 16px;font-size:14px;box-shadow:none}
+@media (max-width:900px){.nav{display:none}.top .btn-store{margin-left:auto}}
+
+/* ── buttons ── */
+.btn-store{display:inline-flex;align-items:center;gap:9px;background:var(--cream);color:#0B0F22;
+  text-decoration:none;font-weight:650;font-size:16px;line-height:1.2;padding:15px 24px;border-radius:999px;
+  box-shadow:0 12px 30px rgba(0,0,0,.35);transition:transform .2s ease,box-shadow .2s ease}
+.btn-store:hover{transform:translateY(-1px);box-shadow:0 16px 36px rgba(0,0,0,.42)}
+.btn-store svg{width:17px;height:17px;flex:none}
+.btn-ghost{color:var(--cream);text-decoration:none;font-weight:600;padding:6px 0;
+  border-bottom:1px solid rgba(253,246,236,.35);transition:border-color .2s ease}
+.btn-ghost:hover{border-color:var(--cream)}
+
+/* ── page head: where you are, what the page is, one line on why ── */
+.page-head{padding-block:clamp(28px,4vw,48px) clamp(48px,6vw,88px)}
+.crumbs ol{list-style:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 clamp(40px,6vw,72px);padding:0;
+  font-size:14.5px;color:var(--mist)}
+.crumbs li{display:flex;gap:10px;min-width:0}
+.crumbs li + li::before{content:"/";color:rgba(253,246,236,.28)}
+.crumbs a{color:var(--mist);text-decoration:none}
+.crumbs a:hover{color:var(--cream)}
+.crumbs [aria-current]{color:var(--cream);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:32em}
+.page-head h1{font-size:clamp(44px,6.2vw,88px);line-height:.98;letter-spacing:-.03em;margin:0;max-width:14em;color:var(--cream)}
+.page-head .lede{max-width:36em;margin:28px 0 0}
+.page-meta{display:flex;flex-wrap:wrap;gap:4px 22px;margin:28px 0 0;padding:0;list-style:none;font-size:15px;color:var(--mist)}
+@media (max-width:600px){.crumbs [aria-current]{max-width:16em}}
+
+/* ── sections: a big serif heading, a line in mist, then the content ── */
+.sec{padding-block:clamp(72px,9vw,128px);border-top:1px solid var(--line)}
+.sec h2{font-size:clamp(36px,4.4vw,62px);line-height:1;letter-spacing:-.028em;margin:0;max-width:15em;color:var(--cream)}
+.sec-lede{color:var(--mist);font-size:clamp(17px,1.4vw,19px);line-height:1.55;margin:20px 0 0;max-width:36em}
+.sec-body{margin-top:clamp(32px,4vw,52px)}
+
+/* ── reading: articles and the long-form parts of tool pages ── */
+.article-grid{display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:clamp(48px,8vw,128px);align-items:start;
+  padding-bottom:clamp(72px,9vw,128px)}
+.prose-arc{font-size:18px;line-height:1.72;color:#E6DEE8;max-width:40em}
+.prose-arc > *{margin:0}
+.prose-arc > * + *{margin-top:1.2em}
+.prose-arc h2{font-size:clamp(32px,3.1vw,44px);line-height:1.06;letter-spacing:-.022em;color:var(--cream);margin-top:2.3em;scroll-margin-top:96px}
+.prose-arc h3{font-size:clamp(25px,2.1vw,30px);line-height:1.15;letter-spacing:-.016em;color:var(--cream);margin-top:1.9em;scroll-margin-top:96px}
+.prose-arc h4{font-size:18px;font-weight:650;line-height:1.4;color:var(--cream);margin-top:1.8em}
+.prose-arc h2 + *,.prose-arc h3 + *,.prose-arc h4 + *{margin-top:.65em}
+.prose-arc > :first-child{margin-top:0}
+/* Links written in the text; buttons placed in an article keep their own look. */
+.prose-arc a:not([class]){color:var(--cream);text-decoration:underline;text-decoration-color:rgba(253,246,236,.38);
+  text-decoration-thickness:1px;text-underline-offset:.2em;transition:text-decoration-color .2s}
+.prose-arc a:not([class]):hover{text-decoration-color:var(--cream)}
+.prose-arc strong{color:var(--cream);font-weight:650}
+.prose-arc ul,.prose-arc ol{padding-left:1.3em}
+.prose-arc ul{list-style:disc}
+.prose-arc ol{list-style:decimal}
+.prose-arc li + li{margin-top:.55em}
+.prose-arc li::marker{color:var(--mist)}
+.prose-arc ol{font-variant-numeric:tabular-nums}
+.prose-arc hr{border:0;border-top:1px solid var(--line);margin-block:2.6em}
+.prose-arc hr + *{margin-top:0}
+/* The app note brings its own hairlines; a divider beside it would double them. */
+.prose-arc hr:has(+ .aside-app),.prose-arc .aside-app + hr{display:none}
+.prose-arc blockquote{margin-inline:0;padding-left:26px;border-left:1px solid rgba(253,246,236,.4);
+  font-family:var(--display);font-size:clamp(24px,2vw,29px);line-height:1.28;letter-spacing:-.01em;color:var(--cream)}
+.prose-arc blockquote p + p{margin-top:.6em}
+/* Instrument Serif has one weight: bold inside serif type would be smeared by the browser. */
+:is(h1,h2,h3,blockquote,.aside-app-title) :is(strong,b){font-weight:inherit}
+
+/* A callout: a hairline box and a plain label. */
+.note{border:1px solid var(--line);border-radius:18px;padding:20px 24px 22px}
+.note-label{display:block;font-size:15px;font-weight:600;color:var(--mist);margin-bottom:6px}
+.note.is-careful .note-label{color:#F2B7A4}
+.note p{margin:0}
+.note p + p{margin-top:.6em}
+
+/* Tables: hairline rows, numbers in columns. */
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.table-wrap table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.5;font-variant-numeric:tabular-nums}
+.table-wrap th{text-align:left;font-size:14.5px;font-weight:600;color:var(--mist);padding:0 20px 12px 0;white-space:nowrap;
+  border-bottom:1px solid rgba(253,246,236,.3);vertical-align:bottom}
+.table-wrap td{padding:14px 20px 14px 0;border-bottom:1px solid var(--line);vertical-align:top;color:#E6DEE8}
+.table-wrap td:first-child{color:var(--cream);font-weight:600;min-width:10em}
+.table-wrap th:last-child,.table-wrap td:last-child{padding-right:0}
+
+/* The rail beside an article: contents, then tools, as quiet lists. */
+.rail{position:sticky;top:104px;display:grid;gap:44px}
+.rail-label{margin:0 0 14px;font-size:15px;font-weight:600;color:var(--cream)}
+.toc ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--line)}
+.toc a{display:block;margin-left:-1px;padding:6px 0 6px 16px;border-left:1px solid transparent;
+  color:var(--mist);text-decoration:none;font-size:14.5px;line-height:1.4;transition:color .2s,border-color .2s}
+.toc a:hover{color:var(--cream);border-color:var(--cream)}
+.rail-links{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.rail-links a{display:block;padding:14px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--cream);font-size:15px;font-weight:600;line-height:1.35}
+.rail-links a span{display:block;margin-top:3px;font-size:14px;font-weight:400;color:var(--mist)}
+.rail-links a:hover{text-decoration:underline;text-decoration-color:rgba(253,246,236,.38);text-underline-offset:.2em}
+.rail-links a:hover span{text-decoration:none}
+@media (max-width:1023px){
+  .article-grid{grid-template-columns:minmax(0,1fr)}
+  .rail{position:static}
+  .rail .toc{display:none}
+}
+
+/* The app, met inside an article: hairlines above and below, one line in serif. */
+.aside-app{margin-block:56px;padding-block:34px 36px;border-block:1px solid var(--line)}
+.prose-arc > .aside-app{margin-block:2.6em}
+.aside-app.is-card{padding:26px 24px 28px;border:1px solid var(--line);border-radius:20px}
+.aside-app.is-card .aside-app-title{font-size:26px}
+.aside-app h2,.aside-app .aside-app-title{font-family:var(--display);font-size:clamp(28px,2.6vw,36px);line-height:1.08;letter-spacing:-.02em;color:var(--cream);margin:0}
+.aside-app p{margin:14px 0 0;color:var(--mist);max-width:34em}
+.aside-app .ctas{margin-top:24px}
+
+/* ── link lists: related reading, guides, drinks ── */
+.related{margin-top:clamp(64px,8vw,96px)}
+.related h2{font-size:clamp(32px,3.1vw,44px);line-height:1.06;letter-spacing:-.022em;margin:0 0 24px;color:var(--cream)}
+.link-list{list-style:none;padding:0;border-top:1px solid var(--line)}
+.link-list a{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:20px 2px;
+  border-bottom:1px solid var(--line);color:var(--cream);text-decoration:none}
+.link-list a::after{content:"\2192";flex:none;color:var(--mist);font-size:18px;transition:transform .2s ease,color .2s ease}
+.link-list a:hover::after{transform:translateX(3px);color:var(--cream)}
+.link-list b{display:block;font-size:18px;font-weight:600;line-height:1.35}
+.link-note{display:block;margin-top:4px;font-size:15px;color:var(--mist);line-height:1.45}
+.link-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:clamp(24px,3.4vw,48px)}
+.link-grid a{padding-block:16px}
+.link-grid b{font-size:16.5px}
+.link-mg{display:block;margin-top:2px;font-size:14.5px;color:var(--mist);font-variant-numeric:tabular-nums}
+@media (max-width:900px){.link-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.link-grid{grid-template-columns:1fr}}
+
+/* ── questions: the homepage FAQ ── */
+.faq-list{border-top:1px solid var(--line)}
+.faq-list details{border-bottom:1px solid var(--line)}
+.faq-list summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:20px;align-items:center;
+  padding:22px 2px;font-size:19px;font-weight:600;line-height:1.35;color:var(--cream)}
+.faq-list summary::-webkit-details-marker{display:none}
+.faq-list summary::after{content:"+";font-family:var(--display);font-size:30px;line-height:1;color:var(--mist);flex:none;transition:transform .25s}
+.faq-list details[open] summary::after{transform:rotate(45deg)}
+.faq-list details p{margin:0 0 24px;color:var(--mist);max-width:44em}
+
+/* ── tools: the homepage calculator's fields and result ── */
+.field{display:grid;gap:10px;margin:0;padding:0;border:0;min-width:0}
+.field > label,.field legend{font-size:15px;font-weight:600;color:var(--cream);padding:0}
+.field legend{margin-bottom:10px}
+.field-hint{margin:0;font-size:14px;color:var(--mist);line-height:1.45}
+.input{appearance:none;-webkit-appearance:none;width:100%;min-width:0;font:inherit;font-size:17px;color:var(--cream);color-scheme:dark;
+  background:var(--glass);border:1px solid var(--glass-edge);border-radius:14px;padding:13px 16px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1);font-variant-numeric:tabular-nums;transition:border-color .2s}
+.input:focus{outline:none;border-color:rgba(255,224,168,.7)}
+.input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.input::placeholder{color:rgba(195,186,203,.7)}
+select.input{padding-right:44px;background:var(--glass) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23C3BACB' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 16px center}
+select.input option{background:#0E1430;color:var(--cream)}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.opt{position:relative;display:block;cursor:pointer}
+.opt input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.opt span{display:block;height:100%;padding:14px 14px 15px;border-radius:14px;background:var(--glass);
+  border:1px solid var(--glass-edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.1);transition:border-color .2s,background .2s}
+.opt b{display:block;font-size:15px;font-weight:650;line-height:1.3}
+.opt small{display:block;font-size:13px;color:var(--mist);margin-top:5px;line-height:1.4}
+.opt input:checked + span{border-color:#FFE0A8;background:rgba(255,224,168,.1)}
+.opt input:focus-visible + span{outline:2px solid var(--gold);outline-offset:3px}
+@media (max-width:560px){.opts{grid-template-columns:1fr}}
+
+.result{display:block;border-radius:28px;padding:clamp(24px,3.4vw,40px);color:#F6FAFD;
+  background:linear-gradient(172deg,#0D1B2E,#173248 55%,#2E5C76);border:1px solid rgba(255,255,255,.18);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 30px 70px rgba(0,0,0,.45)}
+.r-label{font-size:15px;font-weight:600;color:#AFC6D6}
+.r-time{font-family:var(--display);font-size:clamp(76px,10vw,124px);line-height:1;letter-spacing:-.03em;
+  color:#FFE0A8;margin-top:10px;font-variant-numeric:tabular-nums}
+.r-time span{font-size:.4em;letter-spacing:0;margin-left:.12em}
+.r-time.is-words{font-size:clamp(48px,5.6vw,72px);line-height:1.02;letter-spacing:-.025em}
+.r-line{margin:14px 0 0;font-size:17px;color:#E4EEF5;max-width:30em}
+.r-line b{color:#fff;font-weight:650}
+.r-curve{display:block;width:100%;height:auto;margin-top:22px}
+.r-compare{margin:14px 0 0;font-size:15px;color:#AFC6D6}
+.r-key{display:flex;flex-wrap:wrap;gap:4px 18px;margin:10px 0 0;padding:0;list-style:none;font-size:13.5px;color:#AFC6D6}
+.r-key i{display:inline-block;width:18px;height:0;margin-right:8px;vertical-align:middle;border-top:2px solid currentColor}
+.r-key .is-line i{border-top:2px dashed currentColor;opacity:.8}
+.r-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin-top:22px;
+  padding-top:18px;border-top:1px solid rgba(255,255,255,.14)}
+.r-foot span{font-size:13.5px;color:#AFC6D6}
+.r-share{font:inherit;font-size:14.5px;font-weight:600;color:#F6FAFD;background:none;border:0;padding:4px 0;cursor:pointer;
+  border-bottom:1px solid rgba(246,250,253,.4)}
+.r-share:hover{border-color:#F6FAFD}
+
+/* A tool page: fields on the left, the result held beside them; on a phone, the result follows the fields. */
+.tool-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);grid-template-rows:auto 1fr;grid-template-areas:"form result" "more result";
+  column-gap:clamp(36px,6vw,88px);row-gap:clamp(40px,5vw,56px);align-items:start;padding-bottom:clamp(72px,9vw,128px)}
+.tool-form{grid-area:form;display:grid;gap:28px}
+.tool-more{grid-area:more;display:grid;gap:28px}
+.tool-result{grid-area:result;position:sticky;top:96px}
+.tool-cta{display:grid;gap:18px;justify-items:start;margin:28px 0 0}
+.tool-cta p{margin:0;font-size:15.5px;line-height:1.55;color:var(--mist);max-width:34em}
+.tool-cta b{color:var(--cream);font-weight:650}
+@media (max-width:900px){
+  .tool-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"form" "result" "more"}
+  .tool-result{position:static}
+}
+
+/* Two short fields side by side; a number with its unit inside the field. */
+.field-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.mg-input{position:relative}
+.mg-input .input{padding-right:48px}
+.mg-input span{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:15px;color:var(--mist);pointer-events:none}
+.input[type=number]{-moz-appearance:textfield;appearance:textfield}
+.input[type=number]::-webkit-inner-spin-button,.input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.input[type=time]::-webkit-calendar-picker-indicator{opacity:.6;cursor:pointer}
+
+/* Rows of drinks already had today. */
+.drink-head{font-size:14px;color:var(--mist);margin-bottom:-2px}
+.drink-rows{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.drink-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 46px;gap:10px;align-items:center}
+.row-del{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;border:1px solid var(--line);background:none;
+  color:var(--mist);cursor:pointer;transition:color .2s,border-color .2s}
+.row-del:hover{color:var(--cream);border-color:rgba(253,246,236,.4)}
+.row-del svg{width:14px;height:14px}
+.add-link{justify-self:start;font:inherit;font-size:15px;font-weight:600;color:var(--cream);background:none;border:0;padding:4px 0;
+  cursor:pointer;border-bottom:1px solid rgba(253,246,236,.35)}
+.add-link:hover{border-color:var(--cream)}
+
+/* Tucked away: embedding the tool elsewhere. */
+.embed{border-top:1px solid var(--line);padding-top:6px}
+.embed summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 2px;
+  font-size:15.5px;font-weight:600;color:var(--cream)}
+.embed summary::-webkit-details-marker{display:none}
+.embed summary::after{content:"+";font-family:var(--display);font-size:26px;line-height:1;color:var(--mist);transition:transform .25s}
+.embed[open] summary::after{transform:rotate(45deg)}
+.embed p{margin:0 0 14px;font-size:15px;color:var(--mist)}
+
+/* Code to copy: the embed snippet. */
+.snippet{position:relative;margin:0}
+.snippet pre{margin:0;padding:18px 96px 18px 18px;border:1px solid var(--line);border-radius:16px;background:rgba(0,0,0,.25);
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.6;color:var(--mist);
+  white-space:pre-wrap;word-break:break-all}
+.snippet button{position:absolute;top:12px;right:12px;font:inherit;font-size:14px;font-weight:600;color:#0B0F22;
+  background:var(--cream);border:0;border-radius:999px;padding:7px 14px;cursor:pointer}
+
+/* ── closing: the App Store header, then one line and the button ── */
+.closing{position:relative;overflow:hidden;overflow:clip;background:var(--night)}
+.band{position:relative;width:100%;aspect-ratio:1920/822;max-height:80vh;
+  -webkit-mask:linear-gradient(to bottom,transparent 0,#000 16%,#000 84%,transparent 100%);
+  mask:linear-gradient(to bottom,transparent 0,#000 16%,#000 84%,transparent 100%)}
+.band-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.closing-inner{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;
+  padding-block:clamp(4px,1vw,16px) clamp(96px,11vw,150px)}
+.closing p:not(.fine){color:#EFE5EA;font-size:19px;margin:0 0 30px;max-width:28em}
+.closing .fine{margin-top:20px}
+@media (max-width:700px){.band{aspect-ratio:auto;height:min(78vw,320px)}}
+
+/* ── footer ── */
+.foot{background:var(--night);border-top:1px solid var(--line);padding-block:56px 40px;font-size:14.5px;color:var(--cream)}
+.foot-grid{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(4,minmax(0,1fr));gap:36px 28px}
+.foot p{color:var(--mist);margin:14px 0 0;max-width:24em}
+.foot h4{margin:0 0 12px;font-size:14.5px;font-weight:600;letter-spacing:normal;text-transform:none;color:var(--mist)}
+.foot ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.foot a{color:var(--cream);text-decoration:none}
+.foot a:hover{text-decoration:underline}
+.foot .contact{user-select:all}
+.foot-base{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:44px;padding-top:22px;border-top:1px solid var(--line);color:var(--mist)}
+.foot-base span{margin-right:auto}
+@media (max-width:980px){.foot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.foot-brand{grid-column:1/-1}}
+.btn-store.is-small{padding:9px 16px;font-size:14px;box-shadow:none}
+.store-android{font-size:15.5px;color:var(--mist);line-height:1.6}
+
+/* A section whose heading sits beside its content, as the homepage FAQ does. */
+.sec-split{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(40px,7vw,112px);align-items:start}
+.sec-split > .sec-head{position:sticky;top:120px}
+@media (max-width:900px){.sec-split{grid-template-columns:minmax(0,1fr)}.sec-split > .sec-head{position:static}}
+
+/* The breadcrumb trail above a page still on the old layout. */
+.crumbs-row{padding-top:28px}
+.crumbs-row .crumbs ol{margin-bottom:0}
+
+/* Educational, not medical advice: readable, not fine print. */
+.edu-note{margin:24px 0 0;font-size:15px;line-height:1.55;color:var(--mist)}
+
+/* Who wrote it, and the way back to the rest. */
+.article-foot{margin:56px 0 0;padding-top:20px;border-top:1px solid var(--line);font-size:15px;line-height:1.55;color:var(--mist);max-width:40em}
+.article-foot a{color:var(--cream);text-decoration:none;border-bottom:1px solid rgba(253,246,236,.35);white-space:nowrap}
+.article-foot a:hover{border-color:var(--cream)}

@@ -1,7 +1,8 @@
 # arccircadian.com home page
 
-The home page is React: `components/landing/*.tsx`, styled by `app/landing.css`, rendered by
-`app/page.tsx`. Everything the app itself states on it (the phones, the times on them, phase
+The home page is React: `components/landing/*.tsx`, styled by `app/landing.css` and the site's
+shared `app/site.css` (header, footer, buttons, calculator fields and result, FAQ list, closing
+band, which every page uses), rendered by `app/page.tsx`. Everything the app itself states on it (the phones, the times on them, phase
 names, the cutoff maths, chronotype facts) is exported from the app repo by this folder's build
 into `components/landing/generated/`, so the page never carries a second copy of it.
 
@@ -19,12 +20,13 @@ The app repo is `D:/apps/chrono`, or wherever `ARC_APP` points.
 | File | |
 |---|---|
 | `components/landing/Landing.tsx` | the page, section by section |
-| `Hero.tsx`, `Day.tsx`, `Winter.tsx`, `CutoffSection.tsx`, `Chronotypes.tsx`, `Faq.tsx`, `Closing.tsx`, `LandingHeader.tsx`, `LandingFooter.tsx` | the sections and all their marketing copy |
+| `Hero.tsx`, `Day.tsx`, `Winter.tsx`, `CutoffSection.tsx`, `Chronotypes.tsx`, `Faq.tsx`, `Closing.tsx`, `LandingHeader.tsx` (the footer is the site's `components/Footer.tsx`) | the sections and all their marketing copy |
 | `HeroFrame.tsx`, `DayStory.tsx`, `Film.tsx`, `Cutoff.tsx`, `WinterGate.tsx`, `BandVideo.tsx`, `StoreLink.tsx`, `AnchoredPop.tsx` | the client components: the visitor's sky and dial, the scrolling day, the film dialog, the calculator and Ask ARC, the winter season, the band, App Store links with the desktop QR code, pop-out cards |
 | `ask.ts` | Ask ARC's questions and answers, line for line from the app's `AskSheet.tsx` |
 | `AppScreen.tsx`, `Device.tsx` | render an app screen (an element tree) inside an iPhone |
 | `types.ts` | the shape of everything generated, so a changed fact fails `tsc` |
-| `app/landing.css` | the page's styles |
+| `app/landing.css` | the page's own styles |
+| `app/site.css` | the styles every page shares with it |
 | `components/landing/generated/*` | **generated, do not edit**: `data.ts` (facts and app copy), `screens.ts` (the phones), `engine.ts` (the cutoff maths), `phone.css` (the phones' styles) |
 | `public/media/arc-day.*`, `arc-header.*`, `arc-icon.webp`, `grain.png` | **generated**: the film, the closing band, the brand icon, the screens' grain |
 | `public/og.png` | **generated** by `npm run landing:shots` |
@@ -95,7 +97,7 @@ that the line reads "Dark mornings".
 - a winter morning whose light ask no longer sits at sunrise
 - screen markup React would not render as the browser did: an attribute without a React name,
   nesting a browser repairs, a form control, an unclosed tag
-- a class in `app/landing.css` that the app screens also style, or a class in the components
+- a class in `app/landing.css` or `app/site.css` that the app screens also style, or a class in the components
   that nothing styles
 - the film or the band missing from `dist/media/`
 

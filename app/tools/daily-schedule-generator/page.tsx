@@ -59,7 +59,7 @@ export default function DailySchedulePage() {
             "A free tool that builds a daily schedule timed to your chronotype and wake time, with light, focus, dip, exercise and caffeine timing.",
         })}
       />
-      <ContentNav backHref="/tools" backLabel="All Tools" />
+      <ContentNav />
       <ToolBreadcrumbs title="Daily Schedule Generator" />
       <DailyScheduleClient />
 

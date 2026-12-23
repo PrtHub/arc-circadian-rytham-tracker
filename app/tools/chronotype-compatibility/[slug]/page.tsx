@@ -145,10 +145,7 @@ export default async function ChronotypePairingPage(props: Props) {
       <JsonLd data={jsonLdFaq} />
       <JsonLd data={jsonLdArticle} />
 
-      <ContentNav
-        backHref="/tools/chronotype-compatibility"
-        backLabel="All Pairings"
-      />
+      <ContentNav />
 
       <div className="max-w-4xl mx-auto px-6 pt-6 -mb-6">
         <Breadcrumbs

@@ -162,7 +162,7 @@ export default async function AudiencePage(props: Props) {
         <div className="absolute bottom-[20%] right-[-10%] w-125 h-125 rounded-full bg-(--accent)/5 blur-[120px] pointer-events-none -z-10" />
 
         {/* Focused Content Header */}
-        <ContentNav backHref="/" backLabel="Home" />
+        <ContentNav />
         <main className="py-14 px-6 max-w-4xl mx-auto relative">
           <Breadcrumbs
             items={[

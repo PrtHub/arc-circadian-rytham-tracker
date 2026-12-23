@@ -71,7 +71,7 @@ export default function SleepDebtPage() {
             "A free tool to add up sleep debt over the last five nights and get practical recovery tips based on sleep and circadian research.",
         })}
       />
-      <ContentNav backHref="/tools" backLabel="All Tools" />
+      <ContentNav />
       <ToolBreadcrumbs title="Sleep Debt Calculator" />
       <SleepDebtClient />
 

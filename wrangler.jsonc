@@ -23,5 +23,16 @@
 		// Enable image optimization
 		// see https://opennext.js.org/cloudflare/howtos/image
 		"binding": "IMAGES"
-	}
+	},
+	"ratelimits": [
+		{
+			// POST /api/sentence (the ARC app's daily sentence), keyed per client IP.
+			// A real install sends at most two a day; 10 a minute allows shared IPs.
+			// namespace_id is any number unique within the account.
+			"name": "SENTENCE_LIMITER",
+			"namespace_id": "4101",
+			"simple": { "limit": 10, "period": 60 }
+		}
+	]
+	// The OpenRouter key is a secret, not a var: npx wrangler secret put OPENROUTER_API_KEY
 }

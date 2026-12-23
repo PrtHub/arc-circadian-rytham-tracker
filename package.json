@@ -13,7 +13,8 @@
     "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "indexnow": "node scripts/ping-indexnow.mjs",
-    "verify:sitemaps": "node scripts/verify-sitemaps.mjs"
+    "verify:sitemaps": "node scripts/verify-sitemaps.mjs",
+    "check:sentence": "node --experimental-strip-types --no-warnings scripts/check-sentence-api.mjs"
   },
   "dependencies": {
     "@types/qrcode": "^1.5.6",

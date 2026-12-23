@@ -371,24 +371,21 @@ function typicalDoseMg(entries, fallback = exports.DEFAULT_DOSE_MG) {
   var nowLine = document.getElementById("now-line");
   if (nowLine) nowLine.textContent = clockText(now) + " where you are";
 
-  /* The sun's place on the arc: 5 AM at the left horizon, midnight at the right. */
-  var f = h < 4 ? 1 : Math.min(1, Math.max(0, (h - 5) / 19));
-  function onArc(t) {
-    var u = 1 - t;
-    return { x: 3 * u * u * t * 300 + 3 * u * t * t * 700 + t * t * t * 1000,
-             y: u * u * u * 270 + 3 * u * u * t * -10 + 3 * u * t * t * -10 + t * t * t * 270 };
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /*
+   * The dial: the day from 6 AM (left) over noon to 6 PM (right). The lit arc is
+   * the day so far and the sun travels to the visitor's hour once the page is up.
+   * Before 6 AM and after 6 PM the sun is down and the stars are out.
+   */
+  var sinceSix = Math.min(12, Math.max(0, h - 6));
+  if (h < 6 || h >= 18) hero.classList.add("is-night");
+  function sunTo(l) {
+    hero.style.setProperty("--lit", l.toFixed(3));
+    hero.style.setProperty("--sun-a", (l / 12 * 180).toFixed(2) + "deg");
   }
-  var sun = hero.querySelector(".sun");
-  function place(t) {
-    var p = onArc(t);
-    if (sun) {
-      sun.style.left = p.x / 10 + "%";
-      sun.style.top = p.y / 3 + "%";
-    }
-    hero.style.setProperty("--sun-x", p.x / 10 + "%");
-    hero.style.setProperty("--sun-y", p.y / 3 + "%");
-  }
-  place(f);
+  if (reduce) sunTo(sinceSix);
+  else requestAnimationFrame(function () { requestAnimationFrame(function () { sunTo(sinceSix); }); });
 
   /*
    * ── pop-outs centred on what they lift, as the store's fit pass does ──
@@ -414,6 +411,62 @@ function typicalDoseMg(entries, fallback = exports.DEFAULT_DOSE_MG) {
     anchorFrame = requestAnimationFrame(anchorPops);
   });
 
+  /*
+   * ── the day: the step in the middle of the screen picks the phone, and the sky
+   * behind blends between the steps' skies with the scroll ──
+   */
+  var storyEl = document.querySelector(".story");
+  var daySec = document.getElementById("day");
+  if (storyEl && daySec) {
+    var steps = [].slice.call(storyEl.querySelectorAll(".step"));
+    var storyPhones = [].slice.call(storyEl.querySelectorAll(".story-phone"));
+    var dayHead = daySec.querySelector(".day-head");
+    var rgb = function (hex) {
+      var n = parseInt(hex.replace("#", ""), 16);
+      return [n >> 16 & 255, n >> 8 & 255, n & 255];
+    };
+    var mixHex = function (a, b, t) {
+      var x = rgb(a), y = rgb(b);
+      return "rgb(" + [0, 1, 2].map(function (k) { return Math.round(x[k] + (y[k] - x[k]) * t); }).join(",") + ")";
+    };
+    /* The heading sits under the night the hero fades to; each step brings its own sky. */
+    var skies = [{ el: dayHead, zen: "#070A18", hor: "#0B1026" }].concat(steps.map(function (st) {
+      return { el: st, zen: st.getAttribute("data-zen"), hor: st.getAttribute("data-hor") };
+    }));
+    /* …and the night closes it: by the time the section's end is on screen, its sky is the page's night. */
+    skies.push({ end: true, zen: "#070A18", hor: "#070A18" });
+    var onStep = -1, dayFrame = 0;
+    var dayTick = function () {
+      dayFrame = 0;
+      var mid = window.innerHeight / 2;
+      var pick = 0;
+      steps.forEach(function (st, i) { if (st.getBoundingClientRect().top < mid) pick = i; });
+      if (pick !== onStep) {
+        onStep = pick;
+        steps.forEach(function (st, i) { st.classList.toggle("is-on", i === pick); });
+        storyPhones.forEach(function (ph, i) { ph.classList.toggle("is-on", i === pick); });
+      }
+      var c = skies.map(function (k) {
+        if (k.end) return daySec.getBoundingClientRect().bottom - window.innerHeight / 2;
+        var r = k.el.getBoundingClientRect();
+        return r.top + r.height / 2;
+      });
+      var a = 0, t = 0;
+      if (mid >= c[c.length - 1]) { a = c.length - 1; t = 0; }
+      else if (mid > c[0]) {
+        while (a < c.length - 2 && mid >= c[a + 1]) a++;
+        t = (mid - c[a]) / (c[a + 1] - c[a]);
+      }
+      var b = Math.min(a + 1, skies.length - 1);
+      daySec.style.setProperty("--d-zen", mixHex(skies[a].zen, skies[b].zen, t));
+      daySec.style.setProperty("--d-hor", mixHex(skies[a].hor, skies[b].hor, t));
+    };
+    var dayQueue = function () { if (!dayFrame) dayFrame = requestAnimationFrame(dayTick); };
+    window.addEventListener("scroll", dayQueue, { passive: true });
+    window.addEventListener("resize", dayQueue);
+    dayTick();
+  }
+
   /* ── the winter section shows in the dark-morning months only ── */
   /* ?on=2027-03-10 shows another day, for checking the page. */
   var today = (function () {
@@ -437,8 +490,7 @@ function typicalDoseMg(entries, fallback = exports.DEFAULT_DOSE_MG) {
     });
   }
 
-  /* ── the film and the closing band: play while on screen, muted, for those who want motion ── */
-  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* ── the closing band plays while on screen, muted; the film plays when it is asked for ── */
   function play(video) { var p = video.play(); if (p && p.catch) p.catch(function () {}); }
   var film = document.querySelector(".film-video");
   var band = document.querySelector(".band-video");
@@ -457,7 +509,7 @@ function typicalDoseMg(entries, fallback = exports.DEFAULT_DOSE_MG) {
         }
       });
     }, { threshold: [0, 0.45] });
-    [film, band].forEach(function (v) { if (v) io.observe(v); });
+    if (band) io.observe(band);
   }
 
   /* The chapters are the film's title cards: a tap jumps there; the one playing fills its line. */
@@ -486,6 +538,39 @@ function typicalDoseMg(entries, fallback = exports.DEFAULT_DOSE_MG) {
     film.addEventListener("play", function () { cancelAnimationFrame(markFrame); markFrame = requestAnimationFrame(mark); });
     film.addEventListener("seeked", mark);
     film.addEventListener("pause", mark);
+  }
+  /*
+   * The film opens in a dialog from the hero or the nav. Opening it is asking for
+   * it, so it starts from the top with its score on; closing it stops it.
+   */
+  var dlg = document.getElementById("film");
+  var setSound = function (on) {
+    var b = document.querySelector(".film-sound");
+    if (!film || !b) return;
+    film.muted = !on;
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    var l = b.querySelector(".film-sound-label");
+    if (l) l.textContent = on ? "Sound off" : "Sound on";
+  };
+  if (dlg && film && dlg.showModal) {
+    document.querySelectorAll("[data-film]").forEach(function (b) {
+      b.addEventListener("click", function (e) {
+        e.preventDefault();
+        if (dlg.open) return;
+        dlg.showModal();
+        film.preload = "auto";
+        film.currentTime = 0;
+        setSound(!reduce);
+        if (!reduce) play(film);
+      });
+    });
+    dlg.querySelector(".film-close").addEventListener("click", function () { dlg.close(); });
+    /* A click on the backdrop closes it; the dialog's own padding is part of the dialog. */
+    dlg.addEventListener("click", function (e) {
+      var r = dlg.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dlg.close();
+    });
+    dlg.addEventListener("close", function () { film.pause(); });
   }
   /* Sound is the film's own score, and only ever on when asked for. A tap on the film pauses it. */
   var sound = document.querySelector(".film-sound");
